@@ -410,9 +410,64 @@ class CustomerMockBackend {
     return { status: 200, data: db.bookings[idx] };
   }
 
+  async getChatbotConfig() {
+    const sb = typeof window.getSupabaseClient === "function" ? window.getSupabaseClient() : null;
+    if (sb) {
+      const { data } = await sb.from("dorm_settings").select("chatbot_config").eq("id", 1).maybeSingle();
+      if (data?.chatbot_config) return data.chatbot_config;
+    }
+    const db = this._readDb();
+    return db.chatbotConfig || null;
+  }
+
   async askAiConcierge(userMessage) {
-    await this._delay(550);
     const text = userMessage.trim();
+    const cfg = await this.getChatbotConfig();
+
+    // Jika API Key Gemini sudah diatur oleh Direktur di Admin Portal, panggil Gemini API langsung
+    if (cfg && cfg.isEnabled !== false && cfg.apiKey && (cfg.provider || "google") === "google") {
+      try {
+        const avail = (await this.getAvailability()).data;
+        const modelName = cfg.model || "gemini-2.5-flash";
+        const systemInstruction = [
+          cfg.systemPrompt || "Anda adalah DORA AI, asisten virtual resmi Dormitory UPI Bandung.",
+          `Data Live Ketersediaan Kamar Saat Ini: Total Tersedia ${avail.availableRooms}/${avail.totalCapacity} kamar (Gedung A tersedia ${avail.gedungA.available} kamar, Gedung B tersedia ${avail.gedungB.available} kamar).`,
+          "Tarif Resmi: Skema Harian Rp 300.000/kamar/malam, Skema Bulanan Rp 1.500.000/kamar/bulan (maks 2 orang/kamar)."
+        ].join("\n\n");
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: "user", parts: [{ text }] }],
+              generationConfig: {
+                temperature: Number(cfg.temperature ?? 0.2),
+                maxOutputTokens: Number(cfg.maxTokens ?? 1024)
+              }
+            })
+          }
+        );
+
+        if (res.ok) {
+          const json = await res.json();
+          const replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (replyText) {
+            return {
+              reply: replyText,
+              actionLabel: "Pesan Kamar Sekarang",
+              actionUrl: "booking.html"
+            };
+          }
+        }
+      } catch (err) {
+        console.warn("Gemini API fallback ke mode lokal:", err);
+      }
+    }
+
+    await this._delay(550);
     const lower = text.toLowerCase();
     const isEnglish = /(room|price|how|book|available|dorm|hello|hi|international|pay|status)/i.test(lower);
 

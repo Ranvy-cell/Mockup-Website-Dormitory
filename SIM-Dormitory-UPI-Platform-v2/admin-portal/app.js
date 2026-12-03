@@ -666,6 +666,28 @@ PRIORITAS KOMUNIKASI:
     document.getElementById("chatbotProviderSelect").value = cfg.provider || "google";
     populateModelDropdown(cfg.provider || "google", cfg.model);
 
+    const canManageModelAndKey = verifiedUser.roleCode === "SUPER_ADMIN";
+    const apiKeyInput = document.getElementById("chatbotApiKeyInput");
+    const toggleApiKeyBtn = document.getElementById("toggleApiKeyBtn");
+    const providerSelect = document.getElementById("chatbotProviderSelect");
+    const modelSelect = document.getElementById("chatbotModelSelect");
+    const apiKeyHint = document.getElementById("apiKeyRoleHint");
+
+    if (apiKeyInput) {
+      apiKeyInput.value = canManageModelAndKey ? (cfg.apiKey || "") : (cfg.apiKey ? "••••••••••••••••••••" : "");
+      apiKeyInput.disabled = !canManageModelAndKey;
+    }
+    if (toggleApiKeyBtn) {
+      toggleApiKeyBtn.style.display = canManageModelAndKey ? "inline-flex" : "none";
+    }
+    providerSelect.disabled = !canManageModelAndKey;
+    modelSelect.disabled = !canManageModelAndKey;
+    if (apiKeyHint) {
+      apiKeyHint.textContent = canManageModelAndKey
+        ? "Akses Direktur aktif: Anda dapat mengatur API Key & Model AI yang digunakan DORA AI."
+        : "Hanya Akses Direktur (Direktorat Bisnis) yang dapat mengubah API Key & Model AI.";
+    }
+
     document.getElementById("chatbotTempRange").value = cfg.temperature ?? 0.2;
     document.getElementById("chatbotTempValue").textContent = cfg.temperature ?? 0.2;
     document.getElementById("chatbotMaxTokensSelect").value = String(cfg.maxTokens || 1024);
@@ -929,6 +951,16 @@ PRIORITAS KOMUNIKASI:
         populateModelDropdown(e.target.value);
       });
 
+      const toggleApiKeyBtn = document.getElementById("toggleApiKeyBtn");
+      if (toggleApiKeyBtn) {
+        toggleApiKeyBtn.addEventListener("click", () => {
+          const inp = document.getElementById("chatbotApiKeyInput");
+          const isPwd = inp.type === "password";
+          inp.type = isPwd ? "text" : "password";
+          toggleApiKeyBtn.textContent = isPwd ? "🙈 Sembunyikan" : "👁️ Lihat";
+        });
+      }
+
       document.getElementById("chatbotModelSelect").addEventListener("change", updateModelHintAndSandboxMeta);
       document.getElementById("chatbotLanguageSelect").addEventListener("change", updateModelHintAndSandboxMeta);
 
@@ -951,10 +983,9 @@ PRIORITAS KOMUNIKASI:
       });
 
       document.getElementById("saveChatbotConfigBtn").addEventListener("click", async () => {
+        const canManageModelAndKey = verifiedUser.roleCode === "SUPER_ADMIN";
         const payload = {
           isEnabled: document.getElementById("chatbotActiveToggle").checked,
-          provider: document.getElementById("chatbotProviderSelect").value,
-          model: document.getElementById("chatbotModelSelect").value,
           temperature: Number(document.getElementById("chatbotTempRange").value),
           maxTokens: Number(document.getElementById("chatbotMaxTokensSelect").value),
           languageMode: document.getElementById("chatbotLanguageSelect").value,
@@ -966,6 +997,11 @@ PRIORITAS KOMUNIKASI:
           includeVaGuide: document.getElementById("ctxIncludeVaGuide").checked,
           includeLiveAvailability: document.getElementById("ctxIncludeLiveAvailability").checked
         };
+        if (canManageModelAndKey) {
+          payload.provider = document.getElementById("chatbotProviderSelect").value;
+          payload.model = document.getElementById("chatbotModelSelect").value;
+          payload.apiKey = document.getElementById("chatbotApiKeyInput").value.trim();
+        }
         await MockBackend.updateChatbotConfig(payload);
         resetSandboxConversation(payload.greetingMessage);
         showToast("Konfigurasi model AI & System Prompt DORA AI berhasil disimpan");

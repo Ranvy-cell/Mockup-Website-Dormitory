@@ -16,6 +16,7 @@ const DEFAULT_CHATBOT_CONFIG = {
   botName: "DORA AI (Dormitory Assistant)",
   provider: "google",
   model: "gemini-2.5-flash",
+  apiKey: "",
   temperature: 0.2,
   maxTokens: 1024,
   languageMode: "bilingual_id_en",

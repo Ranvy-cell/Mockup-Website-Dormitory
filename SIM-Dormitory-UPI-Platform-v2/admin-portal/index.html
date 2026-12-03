@@ -467,6 +467,15 @@
                     <strong>gemini-2.5-flash</strong> — Latensi rendah (&lt;1 detik), optimal untuk layanan FAQ reservasi, tarif, dan panduan VA SINTAG.
                   </div>
 
+                  <div class="form-group">
+                    <label for="chatbotApiKeyInput">API Key AI (Khusus Akses Direktur)</label>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                      <input type="password" id="chatbotApiKeyInput" placeholder="Masukkan API Key Gemini (AIzaSy...)" autocomplete="off" style="flex:1;" />
+                      <button type="button" class="btn btn-outline btn-xs" id="toggleApiKeyBtn">👁️ Lihat</button>
+                    </div>
+                    <span class="help-text" id="apiKeyRoleHint">Hanya akun Direktur (Direktorat Bisnis) yang dapat mengubah API Key &amp; Model AI.</span>
+                  </div>
+
                   <div class="form-row-3">
                     <div class="form-group">
                       <label for="chatbotTempRange">
