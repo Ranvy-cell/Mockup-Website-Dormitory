@@ -10,8 +10,8 @@
  * ============================================================================
  */
 window.SUPABASE_CONFIG = {
-  SUPABASE_URL: "https://YOUR_PROJECT_REF.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY",
+  SUPABASE_URL: "https://baaldrlvqzsspqizarvd.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_QekXQrgqjgOF1s4q3b5i-w_q9OXr7Ll",
   STORAGE_BUCKET: "payment-proofs"
 };
 
