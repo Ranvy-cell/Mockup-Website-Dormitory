@@ -662,7 +662,7 @@ PRIORITAS KOMUNIKASI:
       `Model: <strong>${modelId}</strong> · Temp: <strong>${temp}</strong> · ${langLabel}`;
   }
 
-  async function initChatbotSettingsScreen() {
+  async function initChatbotSettingsScreen(verifiedUser) {
     const res = await MockBackend.getChatbotConfig();
     const cfg = res.data;
 
@@ -967,7 +967,7 @@ PRIORITAS KOMUNIKASI:
 
     // Modul 4: Chatbot AI Settings Listeners
     if (verifiedUser.allowedModules.includes("screen-chatbot")) {
-      await initChatbotSettingsScreen();
+      await initChatbotSettingsScreen(verifiedUser);
 
       document.getElementById("chatbotActiveToggle").addEventListener("change", (e) => {
         document.getElementById("chatbotStatusBadge").textContent = e.target.checked ? "Aktif" : "Nonaktif";
@@ -1042,9 +1042,17 @@ PRIORITAS KOMUNIKASI:
       });
 
       document.getElementById("resetChatbotConfigBtn").addEventListener("click", async () => {
-        await MockBackend.resetChatbotConfig();
-        await initChatbotSettingsScreen();
-        showToast("Pengaturan DORA AI dikembalikan ke default");
+        const resetButton = document.getElementById("resetChatbotConfigBtn");
+        resetButton.disabled = true;
+        try {
+          await MockBackend.resetChatbotConfig();
+          await initChatbotSettingsScreen(verifiedUser);
+          showToast("Pengaturan DORA AI dikembalikan ke default");
+        } catch (error) {
+          showToast(`Gagal mereset: ${error.message || "periksa koneksi dan izin Supabase"}`);
+        } finally {
+          resetButton.disabled = false;
+        }
       });
 
       // Sandbox Chat Tester
@@ -1100,7 +1108,7 @@ PRIORITAS KOMUNIKASI:
       updateApiInspectorView();
       await refreshAllViews();
       if (verifiedUser.allowedModules.includes("screen-chatbot")) {
-        await initChatbotSettingsScreen();
+        await initChatbotSettingsScreen(verifiedUser);
       }
       showToast("Database dikembalikan ke data awal");
     });
