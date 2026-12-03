@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservasi Kamar — Dormitory UPI</title>
+  <link rel="icon" type="image/png" href="assets/upi-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="subpage-bg">
+  <!-- Top Route Progress Bar -->
+  <div id="upiTopRouteBar" class="upi-top-route-bar active" style="width: 85%;" aria-hidden="true"></div>
+
+  <!-- Interactive Page Transition Curtain -->
+  <div id="upiPageTransition" class="upi-page-transition is-entering" aria-hidden="true">
+    <div class="transition-inner">
+      <div class="transition-emblem">
+        <span class="transition-ring"></span>
+        <div class="transition-logo-wrap">
+          <img src="assets/upi-logo.png" alt="Logo UPI" />
+        </div>
+      </div>
+      <span class="transition-eyebrow" id="transitionEyebrow">LANGKAH 1 · RESERVASI MANDIRI</span>
+      <h3 class="transition-title" id="transitionTitle">Formulir Pemesanan Kamar</h3>
+      <p class="transition-sub" id="transitionSub">Menyiapkan kalkulator tarif resmi Dormitory UPI...</p>
+      <div class="transition-bar">
+        <div class="transition-progress" id="transitionProgress" style="width: 85%;"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Clean Checkout Navbar with Stepper -->
+  <header class="checkout-navbar">
+    <div class="container checkout-navbar-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/upi-logo.png" alt="Logo Resmi UPI" class="brand-logo-img" />
+        <div>
+          <span class="brand-name">DORMITORY UPI</span>
+          <span class="brand-tag">Reservasi Mandiri</span>
+        </div>
+      </a>
+
+      <nav class="stepper" aria-label="Tahapan Reservasi">
+        <div class="step-item active">
+          <span class="step-num">1</span>
+          <span class="step-text">Detail Reservasi</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <span class="step-text">Pembayaran VA</span>
+        </div>
+        <div class="step-line"></div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <span class="step-text">Konfirmasi Kamar</span>
+        </div>
+      </nav>
+
+      <a href="index.html" class="btn btn-ghost btn-sm">&larr; Beranda</a>
+    </div>
+  </header>
+
+  <main class="container subpage-main">
+    <div class="subpage-header subpage-enter">
+      <div>
+        <h1>Formulir Pemesanan Kamar</h1>
+        <p>Lengkapi data pemesan atau koordinator rombongan (PIC) untuk menerbitkan Virtual Account SINTAG.</p>
+      </div>
+      <a href="payment.html" class="btn btn-outline-red btn-sm">Sudah punya Kode Booking? Cek Tagihan &rarr;</a>
+    </div>
+
+    <div class="checkout-grid">
+      <!-- Kolom Kiri: Form Pemesanan -->
+      <div class="checkout-card subpage-enter">
+        <form id="customerBookingForm" class="form-stack">
+          <div class="form-section-block">
+            <h2 class="form-block-title">Data Pemesan / Koordinator (PIC)</h2>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="custName">Nama Lengkap / PIC Rombongan *</label>
+                <input type="text" id="custName" required placeholder="Contoh: Azizbek Karimov" />
+              </div>
+              <div class="field">
+                <label for="custProgram">Kategori Program *</label>
+                <select id="custProgram" required>
+                  <option value="Mahasiswa Internasional (DKUI)">Mahasiswa Internasional (DKUI)</option>
+                  <option value="Program Gasing (Nasional)">Program Gasing (Nasional)</option>
+                  <option value="SMK Go Global">SMK Go Global</option>
+                  <option value="Tamu Kerjasama / Umum">Tamu Kerjasama / Umum</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2" style="margin-top: 14px;">
+              <div class="field">
+                <label for="custOrigin">Asal Negara / Provinsi / Instansi *</label>
+                <input type="text" id="custOrigin" required placeholder="Contoh: Uzbekistan / Papua / Bandung" />
+              </div>
+              <div class="field">
+                <label for="custPhone">Nomor WhatsApp Aktif *</label>
+                <input type="tel" id="custPhone" required placeholder="Contoh: 081234567890" />
+              </div>
+            </div>
+          </div>
+
+          <hr class="form-divider" />
+
+          <div class="form-section-block">
+            <h2 class="form-block-title">Detail Akomodasi</h2>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="custBuilding">Pilihan Gedung *</label>
+                <select id="custBuilding" required>
+                  <option value="Gedung A">Dormitory Gedung A</option>
+                  <option value="Gedung B">Dormitory Gedung B</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="custScheme">Skema Tarif *</label>
+                <select id="custScheme" required>
+                  <option value="harian">Harian — Rp 300.000 / kamar / malam</option>
+                  <option value="bulanan">Bulanan — Rp 1.500.000 / kamar / bulan</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-3" style="margin-top: 14px;">
+              <div class="field">
+                <label for="custRooms">Jumlah Kamar *</label>
+                <input type="number" id="custRooms" min="1" max="50" value="1" required />
+              </div>
+              <div class="field">
+                <label for="custDuration">Durasi (<span id="custDurationLabel">Malam</span>) *</label>
+                <input type="number" id="custDuration" min="1" max="24" value="2" required />
+              </div>
+              <div class="field">
+                <label for="custCheckIn">Tanggal Check-In *</label>
+                <input type="date" id="custCheckIn" required />
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 14px;">
+              <label for="custNotes">Catatan Tambahan (Opsional)</label>
+              <input type="text" id="custNotes" placeholder="Contoh: Rombongan 8 peserta putri, mohon lantai berdekatan" />
+            </div>
+          </div>
+
+          <div class="checkout-actions">
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitBookingBtn">
+              Lanjut ke Pembayaran VA &rarr;
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Kolom Kanan: Sticky Order Summary -->
+      <aside class="summary-sidebar subpage-enter">
+        <div class="summary-card">
+          <h3>Ringkasan Pesanan</h3>
+          <div class="summary-rows">
+            <div class="summary-row">
+              <span>Unit Hunian</span>
+              <strong id="sumBuilding">Dormitory Gedung A</strong>
+            </div>
+            <div class="summary-row">
+              <span>Skema Tarif</span>
+              <strong id="sumScheme">Harian</strong>
+            </div>
+            <div class="summary-row">
+              <span>Check-In</span>
+              <strong id="sumCheckIn">-</strong>
+            </div>
+            <div class="summary-row">
+              <span>Kapasitas</span>
+              <strong id="sumRooms">1 Kamar (Maks. 2 Tamu)</strong>
+            </div>
+            <div class="summary-row">
+              <span>Durasi</span>
+              <strong id="sumDuration">2 Malam</strong>
+            </div>
+          </div>
+
+          <div class="summary-total-box">
+            <div>
+              <span>Total Tagihan VA</span>
+              <small id="custFormulaDisplay">1 kamar × 2 malam × Rp 300.000</small>
+            </div>
+            <strong id="custTotalDisplay">Rp 600.000</strong>
+          </div>
+
+          <ul class="summary-trust-notes">
+            <li>Nomor Virtual Account SINTAG UPI diterbitkan secara otomatis pada halaman berikutnya.</li>
+            <li>Kamar dikunci setelah bukti pembayaran diverifikasi oleh pengelola.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="custToastContainer" class="toast-container"></div>
+
+  <script src="customer-mock-api.js"></script>
+  <script src="app.js"></script>
+  <!-- Failsafe Transition Curtain: menjamin layar transisi selalu terbuka maksimal 1.2 detik -->
+  <script>
+    (function () {
+      setTimeout(function () {
+        var overlay = document.getElementById("upiPageTransition");
+        var topBar = document.getElementById("upiTopRouteBar");
+        if (overlay) {
+          overlay.classList.remove("is-entering", "is-leaving");
+          overlay.classList.add("is-lifting");
+        }
+        if (topBar) topBar.classList.remove("active");
+        document.querySelectorAll(".subpage-enter").forEach(function (el) {
+          el.classList.add("is-entered");
+        });
+      }, 1200);
+    })();
+  </script>
+</body>
+</html>

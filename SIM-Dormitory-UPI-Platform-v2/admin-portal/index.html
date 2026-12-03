@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM-DORM UPI — Back-Office &amp; Executive Portal</title>
+  <link rel="icon" type="image/png" href="assets/upi-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-shell-body">
+  <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI UTAMA -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu Utama Admin">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-wrap">
+          <img src="assets/upi-logo.png" alt="Logo UPI" />
+        </div>
+        <div class="sidebar-brand-text">
+          <span class="sidebar-title">SIM-DORM UPI</span>
+          <span class="sidebar-subtitle">Dormitory Management</span>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="Tutup Menu">&times;</button>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">NAVIGASI MODUL</div>
+        <nav id="sidebarNav" class="sidebar-nav">
+          <button type="button" class="nav-item" data-target="screen-dashboard" data-title="Dasbor Eksekutif KPI" data-subtitle="Monitoring okupansi, pagu dana operasional, beban SDM, & unit mikro">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span class="nav-item-text">Dasbor Eksekutif</span>
+          </button>
+
+          <button type="button" class="nav-item" data-target="screen-admin" data-title="Verifikasi VA & Alokasi Kamar" data-subtitle="Validasi pembayaran VA SINTAG & penetapan nomor kamar tamu">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span class="nav-item-text">Verifikasi VA &amp; Kamar</span>
+            <span class="nav-badge hidden" id="navBadgePendingVerify">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-target="screen-analytics" data-title="Statistik & Laporan Pendapatan" data-subtitle="Tren pendapatan bulanan, tingkat hunian, dan alokasi setoran pusat">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span class="nav-item-text">Statistik &amp; Pendapatan</span>
+          </button>
+
+          <button type="button" class="nav-item" data-target="screen-chatbot" data-title="Pengaturan Chatbot (DORA AI)" data-subtitle="Konfigurasi model AI, system prompt, serta uji coba respons asisten virtual">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 8V4H8"></path>
+              <rect x="4" y="8" width="16" height="12" rx="2"></rect>
+              <path d="M2 14h2"></path>
+              <path d="M20 14h2"></path>
+              <path d="M15 13v2"></path>
+              <path d="M9 13v2"></path>
+            </svg>
+            <span class="nav-item-text">Pengaturan Chatbot AI</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-util-btn" id="openApiInspectorBtn">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>API &amp; State Inspector</span>
+        </button>
+
+        <div class="user-profile-card">
+          <div class="user-avatar" id="sidebarUserAvatar">UP</div>
+          <div class="user-meta">
+            <strong id="sidebarUserName">Memuat...</strong>
+            <span id="sidebarUserRole">Pengelola UPI</span>
+          </div>
+          <button type="button" class="icon-logout-btn" id="adminLogoutBtn" title="Keluar dari Sesi" aria-label="Keluar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- WORKSPACE KANAN -->
+    <div class="workspace-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="topbar-title" id="topbarPageTitle">SIM-DORM UPI</h1>
+            <p class="topbar-subtitle" id="topbarPageSubtitle">Sistem Manajemen Operasional Asrama</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="status-pill-live">
+            <span class="pulse-dot"></span> Sinkronisasi Aktif
+          </span>
+          <span class="date-chip" id="topbarDateLabel">3 Des 2026</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- ===============================================================
+             MODUL 1: VERIFIKASI VA & ALOKASI KAMAR (OPERASIONAL HARIAN)
+             =============================================================== -->
+        <section id="screen-admin" class="screen">
+          <div class="page-actions-bar">
+            <div class="role-context-tag">Operasional Harian &amp; Rekonsiliasi VA SINTAG</div>
+            <div class="action-cluster">
+              <button type="button" class="btn btn-outline btn-sm" id="syncFromCustomerBtn">
+                ↻ Refresh Data Masuk
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="exportCsvBtn">
+                📥 Export CSV Rekonsiliasi
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="stat-card accent-amber">
+              <span class="stat-title">Perlu Verifikasi Bukti VA</span>
+              <strong class="stat-num text-warning" id="adminNeedVerifyCount">0</strong>
+              <span class="stat-foot">Struk transfer sudah diunggah tamu</span>
+            </div>
+            <div class="stat-card accent-slate">
+              <span class="stat-title">Menunggu Pembayaran</span>
+              <strong class="stat-num text-muted" id="adminUnpaidCount">0</strong>
+              <span class="stat-foot">VA terbit, menunggu transfer masuk</span>
+            </div>
+            <div class="stat-card accent-emerald">
+              <span class="stat-title">Terverifikasi / Lunas</span>
+              <strong class="stat-num text-success" id="adminVerifiedCount">0</strong>
+              <span class="stat-foot">Reservasi aktif &amp; kamar teralokasi</span>
+            </div>
+            <div class="stat-card accent-crimson">
+              <span class="stat-title">Dana Terverifikasi (Aktif)</span>
+              <strong class="stat-num text-primary" id="adminVerifiedRevenue">Rp 0</strong>
+              <span class="stat-foot">Siap rekonsiliasi Keuangan Pusat UPI</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="search-box">
+                <input type="text" id="adminSearchInput" placeholder="Cari kode booking, nama pemesan/PIC, negara/daerah, atau nomor kamar..." />
+              </div>
+              <div class="filter-group">
+                <select id="adminStatusFilter">
+                  <option value="ALL">Semua Status Pembayaran</option>
+                  <option value="Menunggu Verifikasi">Perlu Verifikasi Admin</option>
+                  <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+                  <option value="Terverifikasi">Terverifikasi / Lunas</option>
+                </select>
+                <select id="adminProgramFilter">
+                  <option value="ALL">Semua Kategori Program</option>
+                  <option value="Mahasiswa Internasional (DKUI)">Mahasiswa Internasional (DKUI)</option>
+                  <option value="Program Gasing (Nasional)">Program Gasing (Nasional)</option>
+                  <option value="SMK Go Global">SMK Go Global</option>
+                  <option value="Tamu Kerjasama / Umum">Tamu Kerjasama / Umum</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kode &amp; Tanggal</th>
+                    <th>Pemesan / PIC</th>
+                    <th>Program &amp; Asal</th>
+                    <th>Gedung / Kamar</th>
+                    <th>Tagihan VA</th>
+                    <th>Status</th>
+                    <th>Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MODUL 2: DASBOR EKSEKUTIF KPI (KASI ASRAMA & DIR. BISNIS)
+             =============================================================== -->
+        <section id="screen-dashboard" class="screen">
+          <div class="page-actions-bar">
+            <div class="role-context-tag">Ringkasan Eksekutif &amp; Pengawasan Kapasitas Asrama</div>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">KPI 1 · Okupansi</span>
+                <span class="kpi-target">Target: &ge; 80%</span>
+              </div>
+              <h3 class="kpi-value" id="kpiOccupancyRate">0%</h3>
+              <p class="kpi-detail" id="kpiOccupancyDetail">0 dari 200 kamar terisi</p>
+              <div class="progress-bar">
+                <div class="progress-fill bg-primary" id="kpiOccupancyBar" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">KPI 2 · Keuangan VA</span>
+                <span class="kpi-target">Pagu Dana Talang ~40%</span>
+              </div>
+              <h3 class="kpi-value" id="kpiVerifiedCash">Rp 0</h3>
+              <p class="kpi-detail" id="kpiPendingCashDetail">Tertunda verifikasi: Rp 0</p>
+              <div class="kpi-subnote" id="kpiOperationalAllowance">Estimasi Dana Operasional: Rp 0</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">KPI 3 · Beban SDM Kebersihan</span>
+                <span class="kpi-target">Ideal: 15 Kamar/Staf</span>
+              </div>
+              <h3 class="kpi-value" id="kpiCleaningRatio">18,2 <small>kmr/staf</small></h3>
+              <p class="kpi-detail">11 petugas outsourcing untuk 200 kamar (status beban tinggi)</p>
+              <div class="kpi-subnote text-warning">Rekomendasi: Penjadwalan zona &amp; alih daya laundry</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">KPI 4 · Unit Mikro &amp; Teknis</span>
+                <span class="kpi-target">1 Teknisi Lapangan</span>
+              </div>
+              <h3 class="kpi-value" id="kpiOpenTickets">2 Tiket</h3>
+              <p class="kpi-detail">Mitra Air Al'masum: Aktif · Laundry Lt. 5: Evaluasi</p>
+              <div class="kpi-subnote">1 teknisi merangkap distribusi air galon</div>
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header">
+                <h3>Distribusi Kamar Terisi per Segmen Program</h3>
+                <span class="badge badge-primary">Real-Time</span>
+              </div>
+              <div id="segmentChartContainer" class="bar-chart-list"></div>
+              <div class="chart-footnote">
+                <strong>Catatan Operasional:</strong> Mayoritas hunian berasal dari program kemitraan (Gasing, SMK Go Global, DKUI); pemesanan satu pintu (PIC) + DORA AI memangkas beban koordinasi manual.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Monitoring Tiket Perawatan &amp; Unit Mikro</h3>
+                <button type="button" class="btn btn-outline btn-xs" id="addTicketBtn">+ Tambah Tiket</button>
+              </div>
+              <div id="maintenanceTicketsList" class="ticket-list"></div>
+              <div class="micro-unit-summary">
+                <div>
+                  <strong>Mitra Distribusi Air (Al'masum)</strong>
+                  <span>Sewa lahan &amp; distribusi galon berjalan stabil</span>
+                </div>
+                <span class="badge badge-success">Aktif</span>
+              </div>
+              <div class="micro-unit-summary">
+                <div>
+                  <strong>Unit Laundry Lantai 5</strong>
+                  <span>Beban manual tinggi &rarr; Usulan skema bagi hasil vendor</span>
+                </div>
+                <span class="badge badge-warning">Prioritas Evaluasi</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MODUL 3: STATISTIK & LAPORAN PENDAPATAN BULANAN (BARU)
+             =============================================================== -->
+        <section id="screen-analytics" class="screen">
+          <div class="page-actions-bar">
+            <div class="role-context-tag">Analitik Pendapatan, Tren Hunian &amp; Rekonsiliasi Bulanan</div>
+            <div class="action-cluster">
+              <select id="analyticsPeriodFilter" class="compact-select" aria-label="Filter Periode">
+                <option value="FULL_YEAR_2026">Tahun Anggaran 2026 (Jan – Des)</option>
+                <option value="Q4_LIVE">Periode Live Transaksi (Okt – Des 2026)</option>
+              </select>
+              <select id="analyticsSchemeFilter" class="compact-select" aria-label="Filter Skema Tarif">
+                <option value="ALL">Semua Skema Sewa</option>
+                <option value="bulanan">Skema Bulanan (Rp 1,5 Jt)</option>
+                <option value="harian">Skema Harian (Rp 300 Rb)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="exportAnalyticsCsvBtn">
+                📥 Unduh Laporan Keuangan (CSV)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Ringkasan Finansial -->
+          <div class="kpi-grid-4">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">Pendapatan Terverifikasi</span>
+                <span class="trend-pill positive" id="statRevenueGrowth">Lunas VA</span>
+              </div>
+              <h3 class="kpi-value" id="statTotalRevenue">Rp 0</h3>
+              <p class="kpi-detail" id="statAvgMonthlyLabel">Rata-rata: Rp 0 / bulan</p>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">Potensi / Pipeline VA</span>
+                <span class="trend-pill warning">Dalam Proses</span>
+              </div>
+              <h3 class="kpi-value" id="statPendingRevenue">Rp 0</h3>
+              <p class="kpi-detail" id="statPendingCountLabel">0 transaksi belum lunas/verifikasi</p>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">Rata-rata Nilai Booking</span>
+                <span class="kpi-target">Per Reservasi</span>
+              </div>
+              <h3 class="kpi-value" id="statAvgBookingValue">Rp 0</h3>
+              <p class="kpi-detail" id="statOccupiedRoomNights">Total 0 kamar terpesan</p>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-badge">Alokasi Dana (40% : 60%)</span>
+                <span class="kpi-target">Kebijakan UPI</span>
+              </div>
+              <h3 class="kpi-value text-success" id="statOperationalShare">Rp 0</h3>
+              <p class="kpi-detail" id="statCentralShare">Setoran Pusat (60%): Rp 0</p>
+            </div>
+          </div>
+
+          <!-- Grafik Utama + Breakdown Program -->
+          <div class="grid-analytics-main">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Grafik Performa Bulanan 2026</h3>
+                  <p class="text-muted text-sm" id="monthlyChartSubtitle">
+                    Pendapatan terverifikasi (merah) vs potensi tertunda (kuning) per bulan
+                  </p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Mode Grafik">
+                  <button type="button" class="seg-btn active" data-metric="revenue">Pendapatan (Rp)</button>
+                  <button type="button" class="seg-btn" data-metric="rooms">Kamar Terisi</button>
+                </div>
+              </div>
+
+              <div id="monthlySvgChartContainer" class="svg-chart-wrap"></div>
+
+              <div class="chart-legend-row" id="monthlyChartLegend">
+                <span><i class="legend-dot dot-crimson"></i> Pendapatan Terverifikasi (Lunas)</span>
+                <span><i class="legend-dot dot-amber"></i> Menunggu Verifikasi / Bayar</span>
+                <span><i class="legend-dot dot-slate"></i> Data Historis (Jan–Sep 2026)</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Kontribusi Pendapatan per Segmen</h3>
+                <span class="badge badge-neutral">Transaksi Aktif</span>
+              </div>
+              <div id="programRevenueBreakdown" class="breakdown-list"></div>
+              <div class="chart-footnote" style="margin-top:16px;">
+                <strong>Catatan Rekonsiliasi:</strong> Dana yang telah diverifikasi pada bulan berjalan otomatis terakumulasi ke dalam perhitungan pagu dana talang operasional 40%.
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Buku Besar Bulanan -->
+          <div class="card" style="margin-top: 20px;">
+            <div class="card-header">
+              <h3>Rekapitulasi Keuangan &amp; Okupansi Bulanan</h3>
+              <span class="badge badge-primary">Format Akuntansi Internal</span>
+            </div>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Bulan (2026)</th>
+                    <th>Sumber Data</th>
+                    <th>Transaksi</th>
+                    <th>Kamar Terisi</th>
+                    <th>Pendapatan Terverifikasi</th>
+                    <th>Tertunda / Pipeline</th>
+                    <th>Pagu Operasional (40%)</th>
+                    <th>Setoran Kas Pusat (60%)</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyLedgerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MODUL 4: PENGATURAN CHATBOT DORA AI (BARU)
+             =============================================================== -->
+        <section id="screen-chatbot" class="screen">
+          <div class="page-actions-bar">
+            <div class="role-context-tag">Konfigurasi Mesin AI &amp; Instruksi Layanan Tamu Otomatis</div>
+            <div class="action-cluster">
+              <button type="button" class="btn btn-outline btn-sm" id="resetChatbotConfigBtn">
+                ↺ Reset Default
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" id="saveChatbotConfigBtn">
+                💾 Simpan Konfigurasi AI
+              </button>
+            </div>
+          </div>
+
+          <div class="grid-chatbot-layout">
+            <!-- KOLOM KIRI: KONFIGURASI MODEL & SYSTEM PROMPT -->
+            <div class="stack-col">
+              <!-- Card 1: Status & Pemilihan Model AI -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Mesin &amp; Model Kecerdasan Buatan (LLM)</h3>
+                    <p class="text-muted text-sm">Pilih penyedia AI dan parameter generasi jawaban di Portal Customer</p>
+                  </div>
+                  <label class="switch-control">
+                    <input type="checkbox" id="chatbotActiveToggle" checked />
+                    <span class="switch-slider"></span>
+                    <span class="switch-label" id="chatbotStatusBadge">Aktif</span>
+                  </label>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="chatbotProviderSelect">Provider AI</label>
+                      <select id="chatbotProviderSelect">
+                        <option value="google">Google Gemini (Vertex / AI Studio)</option>
+                        <option value="openai">OpenAI API</option>
+                        <option value="anthropic">Anthropic Claude</option>
+                        <option value="local">Local Server UPI (Ollama / Gemma)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="chatbotModelSelect">Model AI yang Digunakan</label>
+                      <select id="chatbotModelSelect"></select>
+                    </div>
+                  </div>
+
+                  <div class="model-hint-box" id="modelCapabilityHint">
+                    <strong>gemini-2.5-flash</strong> — Latensi rendah (&lt;1 detik), optimal untuk layanan FAQ reservasi, tarif, dan panduan VA SINTAG.
+                  </div>
+
+                  <div class="form-row-3">
+                    <div class="form-group">
+                      <label for="chatbotTempRange">
+                        Temperature: <strong id="chatbotTempValue">0.2</strong>
+                      </label>
+                      <input type="range" id="chatbotTempRange" min="0" max="1" step="0.1" value="0.2" />
+                      <span class="help-text">0.0 = Sangat faktual · 1.0 = Kreatif</span>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="chatbotMaxTokensSelect">Batas Panjang Jawaban</label>
+                      <select id="chatbotMaxTokensSelect">
+                        <option value="512">512 Token (Singkat)</option>
+                        <option value="1024" selected>1024 Token (Standar)</option>
+                        <option value="2048">2048 Token (Mendalam)</option>
+                      </select>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="chatbotLanguageSelect">Mode Bahasa</label>
+                      <select id="chatbotLanguageSelect">
+                        <option value="bilingual_id_en">Bilingual (ID &amp; EN Otomatis)</option>
+                        <option value="id_only">Bahasa Indonesia Formal</option>
+                        <option value="en_only">English Only (International)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="chatbotBotNameInput">Nama Tampilan Asisten</label>
+                      <input type="text" id="chatbotBotNameInput" placeholder="DORA AI (Dormitory Assistant)" />
+                    </div>
+                    <div class="form-group">
+                      <label for="chatbotFallbackWaInput">Nomor WhatsApp Eskalasi Admin</label>
+                      <input type="tel" id="chatbotFallbackWaInput" placeholder="6281220001954" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2: System Prompt & Knowledge Injection -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>System Prompt &amp; Persona Respon</h3>
+                    <p class="text-muted text-sm">Instruksi dasar yang mengendalikan gaya bahasa, SOP, dan batasan jawaban AI</p>
+                  </div>
+                  <div class="preset-group">
+                    <button type="button" class="btn btn-outline btn-xs prompt-preset-btn" data-preset="default">
+                      Preset: Standar SOP
+                    </button>
+                    <button type="button" class="btn btn-outline btn-xs prompt-preset-btn" data-preset="dkui">
+                      Preset: Tamu Internasional
+                    </button>
+                    <button type="button" class="btn btn-outline btn-xs prompt-preset-btn" data-preset="peak">
+                      Preset: Periode Wisuda/Padat
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="chatbotGreetingInput">Pesan Sapaan Awal (Welcome Greeting)</label>
+                    <input type="text" id="chatbotGreetingInput" />
+                  </div>
+
+                  <div class="form-group">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <label for="chatbotSystemPromptInput">System Prompt Utama</label>
+                      <span class="help-text" id="promptCharCount">0 karakter</span>
+                    </div>
+                    <textarea id="chatbotSystemPromptInput" rows="11" class="prompt-textarea" spellcheck="false"></textarea>
+                  </div>
+
+                  <div class="context-injection-box">
+                    <span class="context-injection-title">Konteks Data Dinamis (Otomatis Disisipkan ke Prompt):</span>
+                    <div class="checkbox-row">
+                      <label class="check-item">
+                        <input type="checkbox" id="ctxIncludeRates" checked />
+                        <span>Tarif Resmi (Rp 300rb/hari · Rp 1,5jt/bln)</span>
+                      </label>
+                      <label class="check-item">
+                        <input type="checkbox" id="ctxIncludeVaGuide" checked />
+                        <span>Panduan Pembayaran VA SINTAG</span>
+                      </label>
+                      <label class="check-item">
+                        <input type="checkbox" id="ctxIncludeLiveAvailability" checked />
+                        <span>Sisa Kapasitas Kamar Real-Time</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KOLOM KANAN: LIVE SANDBOX PREVIEW -->
+            <div class="card sandbox-card">
+              <div class="card-header">
+                <div>
+                  <h3>Uji Coba Respon (Live Sandbox)</h3>
+                  <p class="text-muted text-sm">Simulasi perilaku chatbot sesuai pengaturan saat ini</p>
+                </div>
+                <span class="badge badge-success">Preview</span>
+              </div>
+
+              <div class="sandbox-meta-banner" id="sandboxMetaBanner">
+                Model: <strong>gemini-2.5-flash</strong> · Temp: <strong>0.2</strong> · Bilingual
+              </div>
+
+              <div class="sandbox-messages" id="sandboxChatMessages"></div>
+
+              <div class="sandbox-quick-prompts">
+                <button type="button" class="sandbox-quick-btn" data-q="Berapa tarif sewa kamar bulanan dan harian?">
+                  Tarif sewa?
+                </button>
+                <button type="button" class="sandbox-quick-btn" data-q="Bagaimana cara bayar lewat VA SINTAG?">
+                  Cara bayar VA?
+                </button>
+                <button type="button" class="sandbox-quick-btn" data-q="How many rooms are currently available for DKUI guests?">
+                  Available rooms (EN)?
+                </button>
+              </div>
+
+              <form id="sandboxChatForm" class="sandbox-input-row">
+                <input type="text" id="sandboxChatInput" placeholder="Ketik pertanyaan simulasi tamu..." required />
+                <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL VERIFIKASI PEMBAYARAN & ALOKASI KAMAR -->
+  <div id="verifyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Verifikasi Bukti Transfer VA &amp; Alokasi Kamar</h3>
+        <button type="button" class="modal-close" id="closeVerifyModalBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="verifyModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger btn-sm" id="rejectPaymentBtn">Tolak / Minta Bukti Ulang</button>
+        <button type="button" class="btn btn-primary btn-sm" id="approvePaymentBtn">✓ Verifikasi Lunas &amp; Simpan Kamar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MOCK API INSPECTOR -->
+  <div id="apiInspectorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Mock Backend API Inspector &amp; State Database</h3>
+          <p class="text-muted text-sm">State database bersama (<code>sim_dorm_upi_db_v1</code>) antara Portal Customer &amp; Admin.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeApiInspectorBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="api-toolbar">
+          <span class="badge badge-primary">Endpoint: MockBackend (localStorage)</span>
+          <div class="api-actions">
+            <button type="button" class="btn btn-secondary btn-xs" id="refreshJsonBtn">Refresh JSON State</button>
+            <button type="button" class="btn btn-danger btn-xs" id="resetDemoDataBtn">Reset ke Data Awal</button>
+          </div>
+        </div>
+        <div class="grid-2-col">
+          <div>
+            <h4 class="code-title">Log Request API Simulasi</h4>
+            <pre id="apiLogsOutput" class="code-box"></pre>
+          </div>
+          <div>
+            <h4 class="code-title">Database JSON Aktif</h4>
+            <pre id="rawJsonOutput" class="code-box"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="mock-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

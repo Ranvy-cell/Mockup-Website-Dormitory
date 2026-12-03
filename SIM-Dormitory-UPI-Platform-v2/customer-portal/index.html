@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dormitory UPI — Portal Reservasi Resmi | Universitas Pendidikan Indonesia</title>
+  <link rel="icon" type="image/png" href="assets/upi-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Route Progress Bar -->
+  <div id="upiTopRouteBar" class="upi-top-route-bar" aria-hidden="true"></div>
+
+  <!-- Interactive Page Transition Curtain -->
+  <div id="upiPageTransition" class="upi-page-transition" aria-hidden="true">
+    <div class="transition-inner">
+      <div class="transition-emblem">
+        <span class="transition-ring"></span>
+        <div class="transition-logo-wrap">
+          <img src="assets/upi-logo.png" alt="Logo UPI" />
+        </div>
+      </div>
+      <span class="transition-eyebrow" id="transitionEyebrow">DORMITORY UPI · BUMI SILIWANGI</span>
+      <h3 class="transition-title" id="transitionTitle">Menyiapkan Halaman...</h3>
+      <p class="transition-sub" id="transitionSub">Mohon tunggu sebentar</p>
+      <div class="transition-bar">
+        <div class="transition-progress" id="transitionProgress"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Preloader -->
+  <div id="pagePreloader" class="preloader" aria-hidden="true">
+    <div class="preloader-content">
+      <div class="preloader-emblem">
+        <span class="emblem-ring"></span>
+        <div class="emblem-logo-wrap">
+          <img src="assets/upi-logo.png" alt="Logo UPI" class="preloader-logo-img" />
+        </div>
+      </div>
+      <div class="preloader-title">DORMITORY UPI</div>
+      <div class="preloader-sub">Universitas Pendidikan Indonesia · Bumi Siliwangi</div>
+      <div class="preloader-bar">
+        <div class="preloader-progress" id="preloaderProgress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Institutional Ribbon -->
+  <div class="upi-top-ribbon">
+    <div class="container upi-ribbon-inner">
+      <span>UNIVERSITAS PENDIDIKAN INDONESIA · DIREKTORAT BISNIS</span>
+      <span>Layanan Reservasi Resmi · Kampus Bumi Siliwangi</span>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="navbar" id="mainNavbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/upi-logo.png" alt="Logo Resmi UPI" class="brand-logo-img" />
+        <div>
+          <span class="brand-name">DORMITORY UPI</span>
+          <span class="brand-tag">The Education University · Bumi Siliwangi</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Menu Utama">
+        <a href="#unitSection" class="nav-link">Unit &amp; Tarif</a>
+        <a href="#alurSection" class="nav-link">Alur Layanan</a>
+        <a href="#faqSection" class="nav-link">FAQ</a>
+        <a href="payment.html" class="nav-link">Cek &amp; Bayar Tagihan</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-outline-red btn-sm" id="openAiHeaderBtn">
+          <span class="ai-dot"></span> Tanya AI
+        </button>
+        <a href="booking.html" class="btn btn-primary btn-sm">Pesan Kamar</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="heroSection" class="hero">
+    <div class="hero-building-backdrop" aria-hidden="true"></div>
+    <div class="hero-overlay-gradient" aria-hidden="true"></div>
+
+    <div class="container hero-grid">
+      <div class="hero-copy reveal-up">
+        <div class="hero-pill">
+          <span class="pulse-indicator"></span>
+          <span>Terintegrasi Virtual Account SINTAG UPI</span>
+        </div>
+        <h1>Hunian Resmi Kampus UPI untuk Delegasi Internasional &amp; Mitra Nasional.</h1>
+        <p class="hero-lead">
+          Cek ketersediaan 200 kamar secara langsung, ajukan reservasi individu maupun rombongan (PIC), dan kelola pembayaran Virtual Account SINTAG dalam satu sistem terpadu.
+        </p>
+        <div class="hero-cta-group">
+          <a href="booking.html" class="btn btn-white-red btn-lg">
+            Pesan Kamar Sekarang &rarr;
+          </a>
+          <a href="payment.html" class="btn btn-outline-light btn-lg">
+            Cek Status &amp; Bayar VA
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <strong class="metric-num" data-counter="200">0</strong>
+            <span>Total Kamar (Gedung A &amp; B)</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
+            <strong class="metric-num text-gold" id="liveAvailableRoomsHero">--</strong>
+            <span>Kamar Tersedia Saat Ini</span>
+          </div>
+          <div class="metric-divider"></div>
+          <div class="metric-item">
+            <strong class="metric-num">24 / 7</strong>
+            <span>Layanan Mandiri &amp; DORA AI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Availability Card -->
+      <div class="hero-card-wrapper reveal-up delay-1">
+        <div class="glass-card">
+          <div class="glass-card-header">
+            <div>
+              <span class="card-eyebrow">Ketersediaan Real-Time</span>
+              <h3>Kapasitas Gedung A &amp; B</h3>
+            </div>
+            <span class="badge badge-live">● Live</span>
+          </div>
+
+          <div class="building-meter-list">
+            <div class="meter-box">
+              <div class="meter-top">
+                <strong>Dormitory Gedung A</strong>
+                <span id="gedungAStatusText">Memuat...</span>
+              </div>
+              <div class="meter-bar">
+                <div class="meter-fill" id="gedungABar" style="width: 65%"></div>
+              </div>
+              <small>Mahasiswa Internasional (DKUI) &amp; Program Nasional</small>
+            </div>
+
+            <div class="meter-box">
+              <div class="meter-top">
+                <strong>Dormitory Gedung B</strong>
+                <span id="gedungBStatusText">Memuat...</span>
+              </div>
+              <div class="meter-bar">
+                <div class="meter-fill bg-gold" id="gedungBBar" style="width: 55%"></div>
+              </div>
+              <small>SMK Go Global &amp; Tamu Kerja Sama Institusi</small>
+            </div>
+          </div>
+
+          <div class="ai-teaser-box">
+            <div class="ai-avatar-logo">
+              <img src="assets/upi-logo.png" alt="UPI AI" />
+            </div>
+            <div>
+              <strong>Butuh bantuan reservasi rombongan?</strong>
+              <p>Konsultasikan kebutuhan kamar dan tarif dengan DORA AI.</p>
+              <button type="button" class="link-btn" id="teaserChatTrigger">
+                Mulai Percakapan &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Strip -->
+  <div class="trust-strip">
+    <div class="container trust-inner">
+      <span class="trust-label">Segmen Resmi:</span>
+      <div class="trust-badges">
+        <span>Mahasiswa Internasional (DKUI)</span>
+        <span>•</span>
+        <span>Program Gasing Nasional</span>
+        <span>•</span>
+        <span>Pelatihan SMK Go Global</span>
+        <span>•</span>
+        <span>Tamu Kerja Sama &amp; Akademik</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: Unit & Tarif -->
+  <section id="unitSection" class="section section-translucent">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="section-eyebrow">Tarif &amp; Fasilitas</span>
+        <h2>Pilihan Skema Hunian Dormitory UPI</h2>
+        <p>Tarif resmi berbasis kamar (kapasitas 2 orang/kamar) untuk pemesanan individu maupun kolektif.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="unit-card reveal-up">
+          <div class="unit-card-top">
+            <span class="badge badge-red-soft">Skema Harian</span>
+            <div class="unit-price">
+              <strong>Rp 300.000</strong>
+              <span>/ kamar / malam</span>
+            </div>
+          </div>
+          <h3>Kunjungan Singkat &amp; Tamu Institusi</h3>
+          <p class="unit-desc">Ideal untuk dosen tamu, asesor akreditasi, short-course, dan kegiatan akademik singkat.</p>
+          <ul class="check-list">
+            <li>Kapasitas 2 orang per kamar (Twin Bed)</li>
+            <li>Kamar mandi dalam, meja belajar &amp; lemari</li>
+            <li>Akses Wi-Fi kampus &amp; keamanan 24 jam</li>
+            <li>Distribusi air minum galon resmi (Al'masum)</li>
+          </ul>
+          <a href="booking.html?scheme=harian" class="btn btn-outline-red btn-block">
+            Pesan Skema Harian &rarr;
+          </a>
+        </article>
+
+        <article class="unit-card featured reveal-up delay-1">
+          <div class="featured-ribbon">Rekomendasi Program &amp; Rombongan</div>
+          <div class="unit-card-top">
+            <span class="badge badge-gold">Skema Bulanan</span>
+            <div class="unit-price">
+              <strong>Rp 1.500.000</strong>
+              <span>/ kamar / bulan</span>
+            </div>
+          </div>
+          <h3>Mahasiswa Internasional &amp; Peserta Pelatihan</h3>
+          <p class="unit-desc">Khusus masa studi atau pelatihan jangka menengah (DKUI, Program Gasing, SMK Go Global).</p>
+          <ul class="check-list">
+            <li>Efisiensi biaya hingga 83% dibanding tarif harian</li>
+            <li>Pendaftaran kolektif satu pintu melalui Koordinator (PIC)</li>
+            <li>Penempatan klaster lantai terstruktur (Gedung A / B)</li>
+            <li>Akses fasilitas laundry di Lantai 5 &amp; ruang komunal</li>
+          </ul>
+          <a href="booking.html?scheme=bulanan" class="btn btn-primary btn-block">
+            Pesan Skema Bulanan &rarr;
+          </a>
+        </article>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Section 2: Alur Layanan 3 Langkah -->
+  <section id="alurSection" class="section section-alt-translucent">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="section-eyebrow">Proses Terintegrasi</span>
+        <h2>Tiga Langkah Mudah Reservasi</h2>
+        <p>Seluruh proses pemesanan hingga penerbitan nomor kamar dilakukan secara daring dan transparan.</p>
+      </div>
+
+      <div class="process-grid reveal-up">
+        <div class="process-card">
+          <span class="process-num">01</span>
+          <h3>Ajukan Reservasi</h3>
+          <p>Pilih gedung, skema tarif, jumlah kamar, dan tanggal check-in pada halaman pemesanan untuk menerbitkan kode booking.</p>
+          <a href="booking.html" class="link-btn">Buka Halaman Pemesanan &rarr;</a>
+        </div>
+
+        <div class="process-card">
+          <span class="process-num">02</span>
+          <h3>Bayar Virtual Account</h3>
+          <p>Lakukan transfer ke Nomor VA SINTAG UPI yang terbit otomatis, lalu unggah bukti transfer pada halaman pembayaran.</p>
+          <a href="payment.html" class="link-btn">Buka Halaman Pembayaran &rarr;</a>
+        </div>
+
+        <div class="process-card">
+          <span class="process-num">03</span>
+          <h3>Terima Nomor Kamar</h3>
+          <p>Pengelola Dormitory memverifikasi pembayaran Anda dan menetapkan alokasi gedung beserta nomor kamar resmi.</p>
+          <a href="payment.html" class="link-btn">Cek Status Kamar &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: FAQ -->
+  <section id="faqSection" class="section section-translucent">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="section-eyebrow">Bantuan &amp; Informasi</span>
+        <h2>Pertanyaan yang Sering Diajukan</h2>
+      </div>
+      <div class="faq-grid reveal-up">
+        <details class="faq-box" open>
+          <summary>Bagaimana cara memesan untuk rombongan (Program Gasing, SMK Go Global, atau DKUI)?</summary>
+          <p>Cukup satu Koordinator (PIC) yang mengisi formulir pemesanan dengan total jumlah kamar yang dibutuhkan untuk menerbitkan satu kode booking dan VA kolektif.</p>
+        </details>
+        <details class="faq-box">
+          <summary>Mengapa bukti transfer perlu diunggah setelah membayar ke VA SINTAG?</summary>
+          <p>Rekening VA SINTAG terpusat di Keuangan Universitas. Unggahan struk transfer mempercepat verifikasi dan penguncian kamar oleh pengelola Dormitory.</p>
+        </details>
+        <details class="faq-box">
+          <summary>Apakah tersedia layanan laundry dan air minum di gedung Dormitory?</summary>
+          <p>Ya, tersedia layanan distribusi air minum galon resmi (mitra Al'masum) serta fasilitas laundry di Lantai 5.</p>
+        </details>
+        <details class="faq-box">
+          <summary>Apakah mahasiswa baru S1 reguler semester 1 bisa mendaftar di sini?</summary>
+          <p>Mahasiswa baru S1 reguler semester 1 mendaftar melalui <strong>Asrama Mahasiswa Reguler</strong>. Dormitory UPI diperuntukkan bagi mahasiswa internasional (DKUI), peserta pelatihan/kerja sama, dan tamu institusi.</p>
+        </details>
+        <details class="faq-box faq-box-full">
+          <summary>Apa perbedaan unit hunian di lingkungan UPI (Dormitory UPI, Asrama Reguler, &amp; Isola Resort)?</summary>
+          <p class="faq-table-note">Pastikan memilih unit yang sesuai dengan status kepesertaan Anda:</p>
+          <div class="table-responsive faq-table-wrap">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Nama Unit</th>
+                  <th>Peruntukan Penghuni</th>
+                  <th>Masa Tinggal</th>
+                  <th>Kanal Reservasi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <td><strong>Dormitory UPI (Gedung A &amp; B)</strong></td>
+                  <td>Mahasiswa Internasional (DKUI), Program Gasing, SMK Go Global, &amp; Tamu Resmi</td>
+                  <td>Harian / Bulanan sesuai program</td>
+                  <td><strong>Portal Mandiri ini &amp; VA SINTAG</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Asrama Mahasiswa Reguler</strong></td>
+                  <td>Mahasiswa baru S1 reguler (prioritas luar Bandung)</td>
+                  <td>Semester 1–2 (Maks. 1 tahun)</td>
+                  <td>Direktorat Kemahasiswaan UPI</td>
+                </tr>
+                <tr>
+                  <td><strong>Isola Resort</strong></td>
+                  <td>Tamu umum &amp; konferensi komersial</td>
+                  <td>Harian (Standar hotel)</td>
+                  <td>Resepsionis / OTA Isola Resort</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/upi-logo.png" alt="Logo UPI" class="footer-logo-img" />
+        <div>
+          <strong>Dormitory Universitas Pendidikan Indonesia (UPI)</strong>
+          <p>Direktorat Bisnis UPI · Jl. Dr. Setiabudhi No. 229, Bandung</p>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>The Education University</span>
+        <span>·</span>
+        <a href="../admin-portal/login.html" style="color:inherit;text-decoration:underline;">Portal Pengelola</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating AI Chat Widget -->
+  <div class="ai-widget-wrapper">
+    <div id="aiChatWindow" class="ai-chat-window hidden" role="dialog" aria-label="DORA AI Assistant">
+      <div class="ai-chat-header">
+        <div class="ai-header-info">
+          <div class="ai-bot-logo-wrap">
+            <img src="assets/upi-logo.png" alt="Logo UPI" />
+          </div>
+          <div>
+            <strong>DORA · Dormitory UPI AI</strong>
+            <span class="ai-online-text">● Online · ID / EN</span>
+          </div>
+        </div>
+        <button type="button" class="ai-close-btn" id="closeAiChatBtn" aria-label="Tutup Chat">&times;</button>
+      </div>
+
+      <div class="ai-chat-messages" id="aiChatMessages"></div>
+
+      <div class="ai-quick-chips" id="aiQuickChips">
+        <button type="button" class="chip-btn" data-prompt="Berapa kamar yang tersedia saat ini?">Kamar Kosong</button>
+        <button type="button" class="chip-btn" data-prompt="Berapa tarif harian dan bulanan?">Info Tarif</button>
+        <button type="button" class="chip-btn" data-prompt="Cara booking rombongan PIC & bayar VA">Booking PIC</button>
+      </div>
+
+      <form id="aiChatForm" class="ai-chat-input-bar">
+        <input
+          type="text"
+          id="aiUserInput"
+          placeholder="Tanya tarif, kamar, atau ketik DRM-2026-..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="ai-send-btn" aria-label="Kirim Pesan">➤</button>
+      </form>
+    </div>
+
+    <button type="button" id="aiFloatingBtn" class="ai-floating-btn" aria-label="Buka AI Chat Assistant">
+      <span class="ai-pulse-ring"></span>
+      <img src="assets/upi-logo.png" alt="UPI" class="ai-btn-mini-logo" />
+      <span class="ai-btn-label">Tanya AI UPI</span>
+    </button>
+  </div>
+
+  <div id="custToastContainer" class="toast-container"></div>
+
+  <script src="customer-mock-api.js"></script>
+  <script src="app.js"></script>
+  <!-- Failsafe Preloader: menjamin tirai loading selalu tertutup maksimal 1.5 detik -->
+  <script>
+    (function () {
+      function closePreloaderSafely() {
+        var preloader = document.getElementById("pagePreloader");
+        var bar = document.getElementById("preloaderProgress");
+        if (bar) bar.style.width = "100%";
+        if (preloader && !preloader.classList.contains("loaded")) {
+          preloader.classList.add("loaded");
+        }
+        document.querySelectorAll(".reveal-up").forEach(function (el) {
+          el.classList.add("is-visible");
+        });
+      }
+      setTimeout(closePreloaderSafely, 1500);
+    })();
+  </script>
+</body>
+</html>

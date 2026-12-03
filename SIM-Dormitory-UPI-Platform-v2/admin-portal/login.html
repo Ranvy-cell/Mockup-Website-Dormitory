@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — SIM-DORM UPI</title>
+  <link rel="icon" type="image/png" href="assets/upi-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="login-split-page">
+  <div class="split-layout">
+    <!-- Panel Kiri: Identitas Visual Kampus -->
+    <aside class="split-visual">
+      <div class="split-visual-bg" aria-hidden="true"></div>
+      <div class="split-visual-overlay" aria-hidden="true"></div>
+      <div class="split-visual-content">
+        <div class="split-badge">Universitas Pendidikan Indonesia</div>
+        <h2>SIM-DORM UPI</h2>
+        <p>Sistem Informasi Manajemen Operasional, Keuangan VA SINTAG, &amp; Analitik Dormitory Terpadu.</p>
+      </div>
+    </aside>
+
+    <!-- Panel Kanan: Form Autentikasi -->
+    <main class="split-form-area">
+      <div class="login-box">
+        <div class="login-header">
+          <img src="assets/upi-logo.png" alt="Logo UPI" class="login-logo" />
+          <div>
+            <h1>Portal Pengelola UPI</h1>
+            <p>Masuk menggunakan kredensial pengelola atau pimpinan asrama</p>
+          </div>
+        </div>
+
+        <form id="adminLoginForm" class="clean-form">
+          <div class="form-group">
+            <label for="loginIdentifier">Email atau Username</label>
+            <input
+              type="text"
+              id="loginIdentifier"
+              required
+              autocomplete="username"
+              placeholder="nama@upi.edu"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword">Kata Sandi</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="loginPassword"
+                required
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="toggle-pwd-btn"
+                id="togglePwdBtn"
+                aria-label="Tampilkan sandi"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="loginAlertBox" class="login-alert hidden" role="alert"></div>
+
+          <button type="submit" class="btn btn-primary btn-block login-submit-btn" id="loginSubmitBtn">
+            Masuk ke Workspace
+          </button>
+        </form>
+
+        <!-- Akses Cepat Demo Sesuai Role -->
+        <div class="quick-demo-strip">
+          <span class="quick-demo-label">Akses Cepat Simulasi Akun:</span>
+          <div class="quick-demo-chips">
+            <button type="button" class="demo-chip" data-email="suci@upi.edu" data-pass="upi2026">
+              Bu Suci · Pengelola
+            </button>
+            <button type="button" class="demo-chip" data-email="leni@upi.edu" data-pass="upi2026">
+              Dr. Leni · Kasi Asrama
+            </button>
+            <button type="button" class="demo-chip" data-email="dirbisnis@upi.edu" data-pass="upi2026">
+              Dir. Bisnis · Full Access
+            </button>
+          </div>
+        </div>
+
+        <div class="login-bottom-link">
+          <a href="../customer-portal/index.html">&larr; Kembali ke Portal Layanan Tamu</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="mock-api.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

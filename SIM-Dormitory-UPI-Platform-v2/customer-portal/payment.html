@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembayaran &amp; Status Reservasi — Dormitory UPI</title>
+  <link rel="icon" type="image/png" href="assets/upi-logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="subpage-bg">
+  <!-- Top Route Progress Bar -->
+  <div id="upiTopRouteBar" class="upi-top-route-bar active" style="width: 85%;" aria-hidden="true"></div>
+
+  <!-- Interactive Page Transition Curtain -->
+  <div id="upiPageTransition" class="upi-page-transition is-entering" aria-hidden="true">
+    <div class="transition-inner">
+      <div class="transition-emblem">
+        <span class="transition-ring"></span>
+        <div class="transition-logo-wrap">
+          <img src="assets/upi-logo.png" alt="Logo UPI" />
+        </div>
+      </div>
+      <span class="transition-eyebrow" id="transitionEyebrow">LANGKAH 2 · PEMBAYARAN VA SINTAG</span>
+      <h3 class="transition-title" id="transitionTitle">Tagihan &amp; Konfirmasi VA</h3>
+      <p class="transition-sub" id="transitionSub">Memuat rincian Virtual Account &amp; status kamar...</p>
+      <div class="transition-bar">
+        <div class="transition-progress" id="transitionProgress" style="width: 85%;"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Clean Checkout Navbar with Stepper -->
+  <header class="checkout-navbar">
+    <div class="container checkout-navbar-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/upi-logo.png" alt="Logo Resmi UPI" class="brand-logo-img" />
+        <div>
+          <span class="brand-name">DORMITORY UPI</span>
+          <span class="brand-tag">Tagihan &amp; Konfirmasi VA</span>
+        </div>
+      </a>
+
+      <nav class="stepper" aria-label="Tahapan Reservasi">
+        <a href="booking.html" class="step-item completed" style="text-decoration:none;">
+          <span class="step-num">✓</span>
+          <span class="step-text">Detail Reservasi</span>
+        </a>
+        <div class="step-line active"></div>
+        <div class="step-item active" id="stepPaymentNav">
+          <span class="step-num">2</span>
+          <span class="step-text">Pembayaran VA</span>
+        </div>
+        <div class="step-line" id="stepLineConfirm"></div>
+        <div class="step-item" id="stepConfirmNav">
+          <span class="step-num">3</span>
+          <span class="step-text">Konfirmasi Kamar</span>
+        </div>
+      </nav>
+
+      <div style="display:flex;gap:8px;">
+        <a href="booking.html" class="btn btn-outline-red btn-sm">+ Pesan Baru</a>
+        <a href="index.html" class="btn btn-ghost btn-sm">Beranda</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container subpage-main">
+    <!-- Banner Sukses saat baru redirect dari booking.html -->
+    <div id="newBookingBanner" class="alert-banner-success hidden">
+      <div>
+        <strong>Reservasi Berhasil Diterbitkan!</strong>
+        <span>Silakan lakukan pembayaran ke Nomor Virtual Account SINTAG di bawah ini, lalu unggah bukti transfer untuk verifikasi kamar.</span>
+      </div>
+    </div>
+
+    <!-- Search / Lookup Bar -->
+    <div class="lookup-bar-card subpage-enter">
+      <form id="lookupCodeForm" class="lookup-bar-form">
+        <div class="lookup-bar-text">
+          <label for="trackBookingCode">Kode Booking Anda</label>
+          <small>Masukkan kode booking untuk melihat tagihan VA, mengunggah bukti bayar, atau mengecek nomor kamar.</small>
+        </div>
+        <div class="lookup-bar-controls">
+          <input type="text" id="trackBookingCode" placeholder="Contoh: DRM-2026-017" required />
+          <button type="submit" class="btn btn-primary" id="checkStatusBtn">Cari Tagihan</button>
+        </div>
+      </form>
+      <div class="lookup-quick-links">
+        <span>Kode uji coba cepat:</span>
+        <button type="button" class="quick-code-link" data-code="DRM-2026-016">DRM-2026-016 (Belum Bayar)</button>
+        <button type="button" class="quick-code-link" data-code="DRM-2026-013">DRM-2026-013 (Verifikasi)</button>
+        <button type="button" class="quick-code-link" data-code="DRM-2026-001">DRM-2026-001 (Lunas)</button>
+      </div>
+    </div>
+
+    <!-- Empty State (Ditampilkan jika belum ada kode dipilih) -->
+    <div id="paymentEmptyState" class="empty-state-card subpage-enter">
+      <h3>Cari atau Buat Reservasi Terlebih Dahulu</h3>
+      <p>Masukkan Kode Booking pada kolom di atas untuk membuka halaman pembayaran Virtual Account SINTAG, atau buat pemesanan baru.</p>
+      <a href="booking.html" class="btn btn-primary">Buat Reservasi Baru &rarr;</a>
+    </div>
+
+    <!-- Main Invoice & Payment Grid (Muncul setelah kode ditemukan) -->
+    <div id="paymentDetailGrid" class="payment-grid hidden">
+      <!-- Kolom Kiri: Invoice & Virtual Account SINTAG -->
+      <div class="checkout-card">
+        <div class="invoice-head-row">
+          <div>
+            <span class="invoice-kicker">INVOICE RESMI DORMITORY UPI</span>
+            <h2 id="invDisplayCode">DRM-2026-000</h2>
+          </div>
+          <span id="stBadge" class="badge badge-warning">Menunggu Pembayaran</span>
+        </div>
+
+        <!-- VA Box -->
+        <div class="va-highlight-box">
+          <div class="va-bank-label">Bank BNI · Virtual Account SINTAG UPI</div>
+          <div class="va-number-row">
+            <strong id="stVaNum" class="va-digits">880120260000</strong>
+            <button type="button" class="btn btn-outline-red btn-xs" id="copyVaBtn">Salin No. VA</button>
+          </div>
+          <div class="va-amount-row">
+            <div>
+              <span>Total Tagihan</span>
+              <strong id="stTotalAmount">Rp 0</strong>
+            </div>
+            <button type="button" class="btn btn-ghost btn-xs" id="copyAmountBtn">Salin Nominal</button>
+          </div>
+        </div>
+
+        <!-- Detail Pemesanan -->
+        <div class="detail-list">
+          <div class="detail-row">
+            <span>Pemesan / Koordinator PIC</span>
+            <strong id="stBookerName">-</strong>
+          </div>
+          <div class="detail-row">
+            <span>Kategori Program &amp; Asal</span>
+            <strong id="stProgramText">-</strong>
+          </div>
+          <div class="detail-row">
+            <span>Check-In &amp; Durasi</span>
+            <strong id="stDurationText">-</strong>
+          </div>
+          <div class="detail-row">
+            <span>Gedung &amp; Alokasi Kamar</span>
+            <strong id="stRoomAssigned" class="text-emerald">-</strong>
+          </div>
+          <div class="detail-row">
+            <span>Berkas Bukti Transfer</span>
+            <strong id="stProofFile">-</strong>
+          </div>
+        </div>
+
+        <div class="invoice-footer-actions">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="window.print()">Cetak Halaman Tagihan</button>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Panel Konfirmasi / Status Verifikasi -->
+      <div class="checkout-card" id="paymentActionPanel">
+        <!-- State A: Form Upload Bukti Transfer -->
+        <div id="uploadSectionBox">
+          <div class="card-title-row">
+            <h3>Konfirmasi Pembayaran VA</h3>
+          </div>
+          <p class="text-muted text-sm" style="margin-bottom: 16px;">
+            Setelah melakukan transfer ke Virtual Account di samping, unggah struk pembayaran untuk proses verifikasi kamar.
+          </p>
+
+          <form id="custProofForm" class="form-stack">
+            <div class="field">
+              <label for="custBankName">Bank / Kanal Pengirim *</label>
+              <select id="custBankName" required>
+                <option value="BNI Mobile / Teller">BNI Mobile / Teller</option>
+                <option value="Mandiri Livin / Transfer">Mandiri Livin / Transfer</option>
+                <option value="BRI / BCA / Bank Lain">BRI / BCA / Bank Lain</option>
+                <option value="Transfer Bendahara Instansi">Transfer Bendahara Instansi</option>
+              </select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="custTransferDate">Tanggal Transfer *</label>
+                <input type="date" id="custTransferDate" required />
+              </div>
+              <div class="field">
+                <label for="custPaidNominal">Nominal Transfer (Rp) *</label>
+                <input type="number" id="custPaidNominal" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="custProofFile">Bukti Transfer (JPG, PNG, atau PDF) *</label>
+              <div class="upload-zone">
+                <input type="file" id="custProofFile" accept=".jpg,.jpeg,.png,.pdf" />
+                <p id="custUploadLabel">Pilih berkas struk transfer Anda</p>
+                <button type="button" class="btn btn-ghost btn-xs" id="demoReceiptBtn">
+                  Gunakan Contoh Struk (Mode Demo)
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="submitProofBtn">
+              Kirim Bukti Pembayaran
+            </button>
+          </form>
+        </div>
+
+        <!-- State B: Menunggu Verifikasi Admin -->
+        <div id="verifyingStateBox" class="status-info-panel hidden">
+          <div class="status-icon-circle warning">⏳</div>
+          <h3>Bukti Transfer Sedang Diverifikasi</h3>
+          <p>
+            Terima kasih. Bukti transfer Anda telah diterima sistem dan sedang diperiksa oleh pengelola Dormitory UPI untuk penetapan nomor kamar.
+          </p>
+          <div class="receipt-meta-box">
+            <div><span>Berkas:</span> <strong id="verifyingFileText">-</strong></div>
+            <div><span>Kanal &amp; Tanggal:</span> <strong id="verifyingBankText">-</strong></div>
+          </div>
+          <button type="button" class="btn btn-outline-red btn-sm" id="reuploadProofBtn">
+            Unggah Ulang Bukti Transfer
+          </button>
+        </div>
+
+        <!-- State C: Terverifikasi / Kamar Aktif -->
+        <div id="verifiedStateBox" class="status-info-panel hidden">
+          <div class="status-icon-circle success">✓</div>
+          <h3>Pembayaran Terverifikasi &amp; Kamar Aktif</h3>
+          <p>
+            Reservasi Anda telah lunas. Tunjukkan kode booking dan identitas diri kepada petugas resepsionis saat check-in.
+          </p>
+          <div class="room-allocation-banner">
+            <span>Alokasi Kamar Resmi</span>
+            <strong id="verifiedRoomBanner">-</strong>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" onclick="window.print()">
+            Cetak Konfirmasi Reservasi
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="custToastContainer" class="toast-container"></div>
+
+  <script src="customer-mock-api.js"></script>
+  <script src="app.js"></script>
+  <!-- Failsafe Transition Curtain: menjamin layar transisi selalu terbuka maksimal 1.2 detik -->
+  <script>
+    (function () {
+      setTimeout(function () {
+        var overlay = document.getElementById("upiPageTransition");
+        var topBar = document.getElementById("upiTopRouteBar");
+        if (overlay) {
+          overlay.classList.remove("is-entering", "is-leaving");
+          overlay.classList.add("is-lifting");
+        }
+        if (topBar) topBar.classList.remove("active");
+        document.querySelectorAll(".subpage-enter").forEach(function (el) {
+          el.classList.add("is-entered");
+        });
+      }, 1200);
+    })();
+  </script>
+</body>
+</html>
