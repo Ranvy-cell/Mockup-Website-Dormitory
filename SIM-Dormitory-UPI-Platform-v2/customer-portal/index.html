@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Dormitory UPI — Portal Reservasi Resmi | Universitas Pendidikan Indonesia</title>
   <link rel="icon" type="image/png" href="assets/upi-logo.png" />
   <link rel="stylesheet" href="styles.css" />
@@ -64,9 +64,15 @@
         </div>
       </a>
 
-      <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="primaryNavLinks">
-        <span aria-hidden="true">☰</span>
-      </button>
+      <div class="mobile-nav-tools">
+        <div class="language-switch" role="group" aria-label="Pilih bahasa">
+          <button type="button" data-language="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia">🇮🇩</button>
+          <button type="button" data-language="en" aria-label="English" title="English">🇬🇧</button>
+        </div>
+        <button type="button" class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="primaryNavLinks">
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
 
       <nav class="nav-links" id="primaryNavLinks" aria-label="Menu Utama">
         <a href="#unitSection" class="nav-link">Unit &amp; Tarif</a>

@@ -13,6 +13,218 @@
   let demoReceiptFilename = "";
   let activeBooking = null;
   const TRANSITION_STORAGE_KEY = "upi_nav_transition_v1";
+  const LANGUAGE_STORAGE_KEY = "dormitory_site_language";
+  const ENGLISH_COPY = {
+    "The Education University · Bumi Siliwangi": "The Education University · Bumi Siliwangi",
+    "Reservasi Mandiri": "Self-Service Reservation",
+    "Tagihan & Konfirmasi VA": "Invoice & VA Confirmation",
+    "Detail Reservasi": "Reservation Details",
+    "Pembayaran VA": "VA Payment",
+    "Konfirmasi Kamar": "Room Confirmation",
+    "Beranda": "Home",
+    "Unit & Tarif": "Rooms & Rates",
+    "Alur Layanan": "How It Works",
+    "Cek & Bayar Tagihan": "Check & Pay Invoice",
+    "Tanya AI": "Ask AI",
+    "Pesan Kamar": "Book a Room",
+    "Terintegrasi Virtual Account SINTAG UPI": "Integrated with UPI SINTAG Virtual Account",
+    "Hunian Resmi Kampus UPI untuk Delegasi Internasional & Mitra Nasional.": "Official UPI accommodation for international delegations and national partners.",
+    "Cek ketersediaan 200 kamar secara langsung, ajukan reservasi individu maupun rombongan (PIC), dan kelola pembayaran Virtual Account SINTAG dalam satu sistem terpadu.": "Check availability across 200 rooms, reserve individually or as a group, and manage SINTAG Virtual Account payments in one place.",
+    "Pesan Kamar Sekarang →": "Book a Room →",
+    "Cek Status & Bayar VA": "Check Status & Pay VA",
+    "Total Kamar (Gedung A & B)": "Total Rooms (Buildings A & B)",
+    "Kamar Tersedia Saat Ini": "Rooms Currently Available",
+    "Layanan Mandiri & DORA AI": "Self-Service & DORA AI",
+    "Ketersediaan Real-Time": "Live Availability",
+    "Kapasitas Gedung A & B": "Building A & B Capacity",
+    "Konsultasikan kebutuhan kamar dan tarif dengan DORA AI.": "Ask DORA AI about room availability and rates.",
+    "Tarif & Fasilitas": "Rates & Facilities",
+    "Pilihan Skema Hunian Dormitory UPI": "Dormitory UPI Accommodation Options",
+    "Tarif resmi berbasis kamar (kapasitas 2 orang/kamar) untuk pemesanan individu maupun kolektif.": "Official per-room rates for individual or group bookings (up to two guests per room).",
+    "Skema Harian": "Daily Stay",
+    "Skema Bulanan": "Monthly Stay",
+    "/ kamar / malam": "/ room / night",
+    "/ kamar / bulan": "/ room / month",
+    "Kunjungan Singkat & Tamu Institusi": "Short Stays & Institutional Guests",
+    "Ideal untuk dosen tamu, asesor akreditasi, short-course, dan kegiatan akademik singkat.": "Ideal for visiting lecturers, accreditation assessors, short courses, and brief academic visits.",
+    "Kapasitas 2 orang per kamar (Twin Bed)": "Up to two guests per room (twin beds)",
+    "Kamar mandi dalam, meja belajar & lemari": "En-suite bathroom, desk, and wardrobe",
+    "Akses Wi-Fi kampus & keamanan 24 jam": "Campus Wi-Fi and 24-hour security",
+    "Distribusi air minum galon resmi (Al'masum)": "Official bottled-water service (Al'masum)",
+    "Pesan Skema Harian →": "Book a Daily Stay →",
+    "Rekomendasi Program & Rombongan": "Recommended for Programs & Groups",
+    "Mahasiswa Internasional & Peserta Pelatihan": "International Students & Training Participants",
+    "Khusus masa studi atau pelatihan jangka menengah (DKUI, Program Gasing, SMK Go Global).": "For medium-term study or training programs (DKUI, Gasing, SMK Go Global).",
+    "Efisiensi biaya hingga 83% dibanding tarif harian": "Save up to 83% compared with daily rates",
+    "Pendaftaran kolektif satu pintu melalui Koordinator (PIC)": "One group application through a coordinator (PIC)",
+    "Penempatan klaster lantai terstruktur (Gedung A / B)": "Organized floor placement (Building A or B)",
+    "Akses fasilitas laundry di Lantai 5 & ruang komunal": "Access to the fifth-floor laundry and common room",
+    "Pesan Skema Bulanan →": "Book a Monthly Stay →",
+    "Proses Terintegrasi": "Integrated Process",
+    "Tiga Langkah Mudah Reservasi": "Three Easy Steps to Reserve",
+    "Seluruh proses pemesanan hingga penerbitan nomor kamar dilakukan secara daring dan transparan.": "From booking to room assignment, the process is online and transparent.",
+    "Ajukan Reservasi": "Submit a Reservation",
+    "Bayar Virtual Account": "Pay by Virtual Account",
+    "Terima Nomor Kamar": "Receive Your Room Assignment",
+    "Bantuan & Informasi": "Help & Information",
+    "Pertanyaan yang Sering Diajukan": "Frequently Asked Questions",
+    "Formulir Pemesanan Kamar": "Room Reservation Form",
+    "Lengkapi data pemesan atau koordinator rombongan (PIC) untuk menerbitkan Virtual Account SINTAG.": "Enter the guest or group coordinator details to issue a SINTAG Virtual Account.",
+    "Sudah punya Kode Booking? Cek Tagihan →": "Have a booking code? Check your invoice →",
+    "Data Pemesan / Koordinator (PIC)": "Guest / Group Coordinator Details",
+    "Nama Lengkap / PIC Rombongan *": "Full Name / Group Coordinator *",
+    "Kategori Program *": "Program Category *",
+    "Mahasiswa Internasional (DKUI)": "International Students (DKUI)",
+    "Program Gasing (Nasional)": "Gasing Program (National)",
+    "Tamu Kerjasama / Umum": "Partner / General Guest",
+    "Asal Negara / Provinsi / Instansi *": "Country / Province / Institution *",
+    "Detail Akomodasi": "Accommodation Details",
+    "Pilihan Gedung *": "Preferred Building *",
+    "Harian — Rp 300.000 / kamar / malam": "Daily — IDR 300,000 / room / night",
+    "Bulanan — Rp 1.500.000 / kamar / bulan": "Monthly — IDR 1,500,000 / room / month",
+    "Wilayah Asal / Negara *": "Region / Country *",
+    "Nomor WhatsApp Aktif *": "Active WhatsApp Number *",
+    "Gedung Pilihan *": "Preferred Building *",
+    "Skema Tarif *": "Rate Plan *",
+    "Jumlah Kamar *": "Number of Rooms *",
+    "Jumlah Tamu *": "Number of Guests *",
+    "Tanggal Check-In *": "Check-in Date *",
+    "Durasi Menginap *": "Length of Stay *",
+    "Ringkasan Pesanan": "Booking Summary",
+    "Unit Hunian": "Accommodation",
+    "Kapasitas": "Capacity",
+    "Durasi": "Duration",
+    "Catatan Tambahan (Opsional)": "Additional Notes (Optional)",
+    "Lanjut ke Pembayaran VA →": "Continue to VA Payment →",
+    "Total Tagihan VA": "Total VA Invoice",
+    "Lanjutkan ke Pembayaran VA": "Continue to VA Payment",
+    "Cari Tagihan": "Find Invoice",
+    "Kode Booking Anda": "Your Booking Code",
+    "Masukkan kode booking untuk melihat tagihan VA, mengunggah bukti bayar, atau mengecek nomor kamar.": "Enter your booking code to view your VA invoice, upload payment proof, or check your room assignment.",
+    "Cari atau Buat Reservasi Terlebih Dahulu": "Find or Create a Reservation First",
+    "Buat Reservasi Baru →": "Create a New Reservation →",
+    "INVOICE RESMI DORMITORY UPI": "OFFICIAL DORMITORY UPI INVOICE",
+    "Total Tagihan": "Total Due",
+    "Salin No. VA": "Copy VA Number",
+    "Salin Nominal": "Copy Amount",
+    "Berkas Bukti Transfer": "Transfer Receipt",
+    "Kode uji coba cepat:": "Quick test codes:",
+    "Belum Bayar": "Unpaid",
+    "Verifikasi": "Under Review",
+    "Lunas": "Paid",
+    "Reservasi Berhasil Diterbitkan!": "Reservation Created Successfully!",
+    "Salin No. VA": "Copy VA Number",
+    "Salin Nominal": "Copy Amount",
+    "Cetak Halaman Tagihan": "Print Invoice",
+    "Konfirmasi Pembayaran VA": "VA Payment Confirmation",
+    "Bank / Kanal Pengirim *": "Sending Bank / Channel *",
+    "Unggah Bukti Transfer": "Upload Transfer Receipt",
+    "Cari Status Kamar": "Check Room Status",
+    "Tanya AI UPI": "Ask UPI AI",
+    "Menunggu Pembayaran": "Awaiting Payment",
+    "Menunggu Verifikasi": "Awaiting Verification",
+    "Terverifikasi": "Verified",
+    "Harian": "Daily",
+    "Bulanan": "Monthly",
+    "Malam": "Nights",
+    "Bulan": "Months",
+    "Kamar": "Rooms",
+    "Tamu": "Guests",
+    "Unggah Bukti Pembayaran": "Upload Payment Proof",
+    "Kirim Bukti Pembayaran": "Submit Payment Proof",
+    "Tutup Chat": "Close Chat",
+    "Kirim Pesan": "Send Message",
+    "Kamar Kosong": "Available Rooms",
+    "Info Tarif": "Rate Information",
+    "Booking PIC": "Group Booking"
+  };
+  const originalTextNodes = new WeakMap();
+  const originalAttributes = new WeakMap();
+  const ENGLISH_ATTRIBUTES = {
+    "Contoh: Azizbek Karimov": "Example: Azizbek Karimov",
+    "Contoh: Uzbekistan / Papua / Bandung": "Example: Uzbekistan / Papua / Bandung",
+    "Contoh: 081234567890": "Example: +62 812 3456 7890",
+    "Contoh: Rombongan 8 peserta putri, mohon lantai berdekatan": "Example: Group of 8 guests; please assign nearby rooms",
+    "Contoh: DRM-2026-017": "Example: DRM-2026-017",
+    "Buka AI Chat Assistant": "Open AI Chat Assistant",
+    "Buka menu navigasi": "Open navigation menu",
+    "Tutup menu navigasi": "Close navigation menu"
+  };
+
+  function translateText(text, language) {
+    if (language !== "en") return text;
+    if (ENGLISH_COPY[text]) return ENGLISH_COPY[text];
+    let match = text.match(/^(\d+)\s+(Malam|Bulan)$/i);
+    if (match) return `${match[1]} ${match[2].toLowerCase() === "malam" ? "night(s)" : "month(s)"}`;
+    match = text.match(/^(\d+)\s+Kamar\s+\(Maks\.\s*(\d+)\s+Tamu\)$/i);
+    if (match) return `${match[1]} room(s) (max. ${match[2]} guests)`;
+    match = text.match(/^(\d+)\s+kamar\s+×\s+(\d+)\s+malam\s+×\s+Rp\s+(.+)$/i);
+    if (match) return `${match[1]} room(s) × ${match[2]} night(s) × IDR ${match[3]}`;
+    return text;
+  }
+
+  function applySiteLanguage(language) {
+    const lang = language === "en" ? "en" : "id";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+      const original = originalTextNodes.get(node);
+      const key = original.trim();
+      if (!key || node.parentElement?.closest("script,style,.language-switch")) continue;
+      const translated = translateText(key, lang);
+      const startSpace = original.match(/^\s*/)?.[0] || "";
+      const endSpace = original.match(/\s*$/)?.[0] || "";
+      node.nodeValue = `${startSpace}${translated}${endSpace}`;
+    }
+
+    document.documentElement.lang = lang;
+    document.title = lang === "en"
+      ? document.title.replace("Reservasi Kamar", "Room Reservations").replace("Pembayaran & Status Reservasi", "Payment & Reservation Status")
+      : document.title.replace("Room Reservations", "Reservasi Kamar").replace("Payment & Reservation Status", "Pembayaran & Status Reservasi");
+    document.querySelectorAll("[data-language]").forEach((button) => {
+      const active = button.dataset.language === lang;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll("[placeholder], [aria-label]").forEach((element) => {
+      if (element.closest(".language-switch")) return;
+      ["placeholder", "aria-label"].forEach((attribute) => {
+        const value = element.getAttribute(attribute);
+        if (value == null) return;
+        let originals = originalAttributes.get(element);
+        if (!originals) {
+          originals = {};
+          originalAttributes.set(element, originals);
+        }
+        if (!(attribute in originals)) originals[attribute] = value;
+        const original = originals[attribute];
+        element.setAttribute(attribute, lang === "en" ? (ENGLISH_ATTRIBUTES[original] || original) : original);
+      });
+    });
+    try { localStorage.setItem(LANGUAGE_STORAGE_KEY, lang); } catch (_) { /* Private browsing may block storage. */ }
+  }
+
+  function initLanguageSwitch() {
+    let savedLanguage = "id";
+    try { savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) || "id"; } catch (_) { /* Use Indonesian by default. */ }
+    applySiteLanguage(savedLanguage);
+    document.querySelectorAll("[data-language]").forEach((button) => {
+      button.addEventListener("click", () => applySiteLanguage(button.dataset.language));
+    });
+    let languageUpdateQueued = false;
+    const observer = new MutationObserver(() => {
+      if (languageUpdateQueued) return;
+      languageUpdateQueued = true;
+      requestAnimationFrame(() => {
+        languageUpdateQueued = false;
+        let activeLanguage = "id";
+        try { activeLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) || "id"; } catch (_) { /* Keep default. */ }
+        applySiteLanguage(activeLanguage);
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
 
   function formatRupiah(val) {
     return "Rp " + Number(val || 0).toLocaleString("id-ID");
@@ -742,6 +954,7 @@
   }
 
   function bootstrapCustomerPortal() {
+    initLanguageSwitch();
     initPageEntranceTransition();
     initLinkInterceptors();
     initInteractiveRipples();
