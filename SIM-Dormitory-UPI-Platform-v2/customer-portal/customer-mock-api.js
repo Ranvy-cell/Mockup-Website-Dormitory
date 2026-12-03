@@ -180,6 +180,33 @@ class CustomerMockBackend {
   }
 
   async getAvailability() {
+    const sb = typeof window.getSupabaseClient === "function" ? window.getSupabaseClient() : null;
+    if (sb) {
+      const [{ data: settings }, { data: bookings, error }] = await Promise.all([
+        sb.from("dorm_settings").select("total_capacity").eq("id", 1).maybeSingle(),
+        sb.from("bookings").select("building, rooms_count").eq("status", "Terverifikasi")
+      ]);
+      if (!error && bookings) {
+        const totalCapacity = Number(settings?.total_capacity || 200);
+        const occA = bookings
+          .filter((b) => b.building === "Gedung A")
+          .reduce((s, b) => s + Number(b.rooms_count || 0), 0);
+        const occB = bookings
+          .filter((b) => b.building === "Gedung B")
+          .reduce((s, b) => s + Number(b.rooms_count || 0), 0);
+        const totalOccupied = occA + occB;
+        return {
+          status: 200,
+          data: {
+            totalCapacity,
+            occupiedRooms: totalOccupied,
+            availableRooms: Math.max(0, totalCapacity - totalOccupied),
+            gedungA: { capacity: 100, occupied: occA, available: Math.max(0, 100 - occA) },
+            gedungB: { capacity: 100, occupied: occB, available: Math.max(0, 100 - occB) }
+          }
+        };
+      }
+    }
     if (!CUSTOMER_API_CONFIG.USE_MOCK) {
       const res = await fetch(`${CUSTOMER_API_CONFIG.BASE_URL}/kpis`);
       return res.json();
@@ -208,13 +235,25 @@ class CustomerMockBackend {
   }
 
   async getBookingByCode(code) {
+    const clean = code.trim().toUpperCase();
+    const sb = typeof window.getSupabaseClient === "function" ? window.getSupabaseClient() : null;
+    if (sb) {
+      const { data, error } = await sb
+        .from("bookings")
+        .select("*")
+        .ilike("id", clean)
+        .maybeSingle();
+      if (error || !data) {
+        return { status: 404, message: `Kode booking "${clean}" tidak ditemukan.` };
+      }
+      return { status: 200, data: window.mapBookingFromDb(data) };
+    }
     if (!CUSTOMER_API_CONFIG.USE_MOCK) {
       const res = await fetch(`${CUSTOMER_API_CONFIG.BASE_URL}/bookings/${encodeURIComponent(code)}`);
       return res.json();
     }
     await this._delay();
     const db = this._readDb();
-    const clean = code.trim().toUpperCase();
     const found = db.bookings.find((b) => b.id.toUpperCase() === clean);
     if (!found) {
       return { status: 404, message: `Kode booking "${clean}" tidak ditemukan.` };
@@ -223,6 +262,44 @@ class CustomerMockBackend {
   }
 
   async createBooking(payload) {
+    const sb = typeof window.getSupabaseClient === "function" ? window.getSupabaseClient() : null;
+    if (sb) {
+      const { data: existingIds } = await sb.from("bookings").select("id");
+      const maxSeq = (existingIds || []).reduce((max, row) => {
+        const m = String(row.id || "").match(/DRM-\d{4}-(\d+)/i);
+        return m ? Math.max(max, Number(m[1])) : max;
+      }, 0);
+      const nextNum = String(maxSeq + 1).padStart(3, "0");
+      const newCode = `DRM-2026-${nextNum}`;
+      const newVa = `880120260${nextNum}`;
+      const rate = payload.scheme === "bulanan" ? 1500000 : 300000;
+      const totalAmount = Number(payload.roomsCount) * Number(payload.duration) * rate;
+
+      const dbRow = {
+        id: newCode,
+        created_at: payload.checkInDate || new Date().toISOString().slice(0, 10),
+        booker_name: payload.bookerName,
+        program_category: payload.programCategory,
+        origin_region: payload.originRegion,
+        contact_phone: payload.contactPhone,
+        building: payload.building,
+        room_numbers: "Belum Dialokasikan",
+        rooms_count: Number(payload.roomsCount),
+        guests_count: Number(payload.roomsCount) * 2,
+        scheme: payload.scheme,
+        duration: Number(payload.duration),
+        total_amount: totalAmount,
+        va_number: newVa,
+        status: "Menunggu Pembayaran",
+        notes: payload.notes || ""
+      };
+
+      const { data, error } = await sb.from("bookings").insert(dbRow).select().single();
+      if (error) {
+        return { status: 500, message: `Gagal menyimpan reservasi ke Supabase: ${error.message}` };
+      }
+      return { status: 201, data: window.mapBookingFromDb(data) };
+    }
     if (!CUSTOMER_API_CONFIG.USE_MOCK) {
       const res = await fetch(`${CUSTOMER_API_CONFIG.BASE_URL}/bookings`, {
         method: "POST",
@@ -267,6 +344,44 @@ class CustomerMockBackend {
   }
 
   async submitPaymentProof(code, proofPayload) {
+    const sb = typeof window.getSupabaseClient === "function" ? window.getSupabaseClient() : null;
+    if (sb) {
+      const clean = code.trim().toUpperCase();
+      let proofUrl = null;
+      if (proofPayload.proofFile instanceof File) {
+        const ext = proofPayload.proofFile.name.split(".").pop() || "bin";
+        const filePath = `${clean}/${Date.now()}.${ext}`;
+        const bucket = window.SUPABASE_CONFIG?.STORAGE_BUCKET || "payment-proofs";
+        const { error: uploadErr } = await sb.storage
+          .from(bucket)
+          .upload(filePath, proofPayload.proofFile, { upsert: true });
+        if (!uploadErr) {
+          const { data: pubData } = sb.storage.from(bucket).getPublicUrl(filePath);
+          proofUrl = pubData?.publicUrl || null;
+        }
+      }
+
+      const { data, error } = await sb
+        .from("bookings")
+        .update({
+          status: "Menunggu Verifikasi",
+          room_numbers: "Menunggu Alokasi",
+          sender_bank: proofPayload.senderBank,
+          transfer_date: proofPayload.transferDate || null,
+          paid_amount: Number(proofPayload.paidAmount),
+          proof_file: proofPayload.proofFileName,
+          proof_url: proofUrl,
+          updated_at: new Date().toISOString()
+        })
+        .ilike("id", clean)
+        .select()
+        .maybeSingle();
+
+      if (error || !data) {
+        return { status: 404, message: error?.message || "Kode booking tidak ditemukan." };
+      }
+      return { status: 200, data: window.mapBookingFromDb(data) };
+    }
     if (!CUSTOMER_API_CONFIG.USE_MOCK) {
       const res = await fetch(`${CUSTOMER_API_CONFIG.BASE_URL}/bookings/${encodeURIComponent(code)}/proof`, {
         method: "PATCH",

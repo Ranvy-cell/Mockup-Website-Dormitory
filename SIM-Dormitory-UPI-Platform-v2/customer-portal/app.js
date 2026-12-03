@@ -700,7 +700,8 @@
         senderBank: document.getElementById("custBankName").value,
         transferDate: document.getElementById("custTransferDate").value,
         paidAmount: document.getElementById("custPaidNominal").value,
-        proofFileName: fileName
+        proofFileName: fileName,
+        proofFile: fileInput.files[0] || null
       });
 
       submitBtn.disabled = false;

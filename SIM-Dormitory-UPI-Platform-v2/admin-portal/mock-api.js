@@ -474,7 +474,38 @@ class MockBackendService {
     return new Promise((resolve) => setTimeout(resolve, API_CONFIG.SIMULATED_DELAY_MS));
   }
 
+  _getSb() {
+    return typeof window.getSupabaseClient === "function" ? window.getSupabaseClient() : null;
+  }
+
+  async _fetchSupabaseDb() {
+    const sb = this._getSb();
+    if (!sb) return null;
+    const [{ data: settings }, { data: bookings }, { data: tickets }] = await Promise.all([
+      sb.from("dorm_settings").select("*").eq("id", 1).maybeSingle(),
+      sb.from("bookings").select("*").order("created_at", { ascending: false }),
+      sb.from("maintenance_tickets").select("*").order("created_at", { ascending: false })
+    ]);
+    return {
+      totalCapacity: Number(settings?.total_capacity || INITIAL_DATABASE.totalCapacity),
+      cleaningStaffCount: Number(settings?.cleaning_staff_count || INITIAL_DATABASE.cleaningStaffCount),
+      technicianCount: Number(settings?.technician_count || INITIAL_DATABASE.technicianCount),
+      chatbotConfig: { ...DEFAULT_CHATBOT_CONFIG, ...(settings?.chatbot_config || {}) },
+      bookings: (bookings || []).map(window.mapBookingFromDb),
+      maintenanceTickets: tickets || []
+    };
+  }
+
   async getBookings() {
+    const sb = this._getSb();
+    if (sb) {
+      const { data, error } = await sb.from("bookings").select("*").order("created_at", { ascending: false });
+      if (!error && data) {
+        const mapped = data.map(window.mapBookingFromDb);
+        this._logRequest("GET", "supabase/bookings", 200, `${mapped.length} records`);
+        return { status: 200, data: mapped };
+      }
+    }
     await this._delay();
     const db = this._readDb();
     this._logRequest("GET", "/api/bookings", 200, `${db.bookings.length} records`);
@@ -482,9 +513,20 @@ class MockBackendService {
   }
 
   async getBookingByCode(code) {
+    const cleanCode = code.trim().toUpperCase();
+    const sb = this._getSb();
+    if (sb) {
+      const { data, error } = await sb.from("bookings").select("*").ilike("id", cleanCode).maybeSingle();
+      if (error || !data) {
+        this._logRequest("GET", `supabase/bookings/${cleanCode}`, 404, "Not Found");
+        return { status: 404, message: `Kode booking "${cleanCode}" tidak ditemukan.` };
+      }
+      const mapped = window.mapBookingFromDb(data);
+      this._logRequest("GET", `supabase/bookings/${cleanCode}`, 200, mapped.status);
+      return { status: 200, data: mapped };
+    }
     await this._delay();
     const db = this._readDb();
-    const cleanCode = code.trim().toUpperCase();
     const found = db.bookings.find((b) => b.id.toUpperCase() === cleanCode);
     if (!found) {
       this._logRequest("GET", `/api/bookings/${cleanCode}`, 404, "Not Found");
@@ -495,6 +537,48 @@ class MockBackendService {
   }
 
   async createBooking(payload) {
+    const sb = this._getSb();
+    if (sb) {
+      const { data: existingIds } = await sb.from("bookings").select("id");
+      const maxSeq = (existingIds || []).reduce((max, row) => {
+        const m = String(row.id || "").match(/DRM-\d{4}-(\d+)/i);
+        return m ? Math.max(max, Number(m[1])) : max;
+      }, 0);
+      const nextNum = String(maxSeq + 1).padStart(3, "0");
+      const newCode = `DRM-2026-${nextNum}`;
+      const newVa = `880120260${nextNum}`;
+      const unitRate = payload.scheme === "bulanan" ? 1500000 : 300000;
+      const totalAmount = payload.roomsCount * payload.duration * unitRate;
+
+      const { data, error } = await sb
+        .from("bookings")
+        .insert({
+          id: newCode,
+          created_at: payload.checkInDate || new Date().toISOString().slice(0, 10),
+          booker_name: payload.bookerName,
+          program_category: payload.programCategory,
+          origin_region: payload.originRegion,
+          contact_phone: payload.contactPhone,
+          building: payload.building,
+          room_numbers: "Belum Dialokasikan",
+          rooms_count: Number(payload.roomsCount),
+          guests_count: Number(payload.roomsCount) * 2,
+          scheme: payload.scheme,
+          duration: Number(payload.duration),
+          total_amount: totalAmount,
+          va_number: newVa,
+          status: "Menunggu Pembayaran",
+          notes: payload.notes || ""
+        })
+        .select()
+        .single();
+      if (error) {
+        this._logRequest("POST", "supabase/bookings", 500, error.message);
+        return { status: 500, message: error.message };
+      }
+      this._logRequest("POST", "supabase/bookings", 201, `Created ${newCode}`);
+      return { status: 201, message: "Reservasi berhasil dibuat", data: window.mapBookingFromDb(data) };
+    }
     await this._delay();
     const db = this._readDb();
     const nextNum = String(db.bookings.length + 1).padStart(3, "0");
@@ -556,6 +640,30 @@ class MockBackendService {
   }
 
   async verifyBooking(code, { approved, assignedRoom }) {
+    const sb = this._getSb();
+    if (sb) {
+      const clean = code.trim().toUpperCase();
+      const { data: existing } = await sb.from("bookings").select("building").ilike("id", clean).maybeSingle();
+      if (!existing) return { status: 404, message: "Data tidak ditemukan" };
+
+      const patch = approved
+        ? {
+            status: "Terverifikasi",
+            room_numbers: assignedRoom || `${existing.building.replace("Gedung ", "")}-Auto`,
+            updated_at: new Date().toISOString()
+          }
+        : {
+            status: "Menunggu Pembayaran",
+            proof_file: null,
+            proof_url: null,
+            room_numbers: "Bukti Ditolak - Upload Ulang",
+            updated_at: new Date().toISOString()
+          };
+      const { data, error } = await sb.from("bookings").update(patch).ilike("id", clean).select().single();
+      if (error) return { status: 500, message: error.message };
+      this._logRequest("PATCH", `supabase/bookings/${clean}/verify`, 200, approved ? "Approved" : "Rejected");
+      return { status: 200, data: window.mapBookingFromDb(data) };
+    }
     await this._delay();
     const db = this._readDb();
     const idx = db.bookings.findIndex((b) => b.id.toUpperCase() === code.trim().toUpperCase());
@@ -578,7 +686,7 @@ class MockBackendService {
 
   async getDashboardKPIs() {
     await this._delay();
-    const db = this._readDb();
+    const db = (await this._fetchSupabaseDb()) || this._readDb();
 
     const verifiedBookings = db.bookings.filter((b) => b.status === "Terverifikasi");
     const pendingBookings = db.bookings.filter((b) => b.status === "Menunggu Verifikasi");
@@ -621,7 +729,7 @@ class MockBackendService {
    */
   async getMonthlyAnalytics({ period = "FULL_YEAR_2026", scheme = "ALL" } = {}) {
     await this._delay();
-    const db = this._readDb();
+    const db = (await this._fetchSupabaseDb()) || this._readDb();
 
     const filteredBookings = db.bookings.filter(
       (b) => scheme === "ALL" || b.scheme === scheme
@@ -707,6 +815,15 @@ class MockBackendService {
    * GET & PATCH /api/chatbot/config
    */
   async getChatbotConfig() {
+    const sb = this._getSb();
+    if (sb) {
+      const { data } = await sb.from("dorm_settings").select("chatbot_config").eq("id", 1).maybeSingle();
+      if (data?.chatbot_config) {
+        const cfg = { ...DEFAULT_CHATBOT_CONFIG, ...data.chatbot_config };
+        this._logRequest("GET", "supabase/chatbot_config", 200, cfg.model);
+        return { status: 200, data: cfg };
+      }
+    }
     await this._delay();
     const db = this._readDb();
     this._logRequest("GET", "/api/chatbot/config", 200, db.chatbotConfig.model);
@@ -714,6 +831,19 @@ class MockBackendService {
   }
 
   async updateChatbotConfig(newConfig) {
+    const sb = this._getSb();
+    if (sb) {
+      const current = (await this.getChatbotConfig()).data;
+      const merged = { ...current, ...newConfig, updatedAt: new Date().toISOString() };
+      const { error } = await sb
+        .from("dorm_settings")
+        .update({ chatbot_config: merged, updated_at: new Date().toISOString() })
+        .eq("id", 1);
+      if (!error) {
+        this._logRequest("PATCH", "supabase/chatbot_config", 200, `${merged.model} (temp=${merged.temperature})`);
+        return { status: 200, message: "Konfigurasi DORA AI disimpan ke Supabase", data: merged };
+      }
+    }
     await this._delay();
     const db = this._readDb();
     db.chatbotConfig = {
@@ -741,6 +871,24 @@ class MockBackendService {
   }
 
   async addMaintenanceTicket(location, issue) {
+    const sb = this._getSb();
+    if (sb) {
+      const { data: existing } = await sb.from("maintenance_tickets").select("id");
+      const nextId = `TKT-${String((existing || []).length + 1).padStart(2, "0")}`;
+      await sb.from("maintenance_tickets").insert({
+        id: nextId,
+        location,
+        issue,
+        priority: "Sedang",
+        status: "Terbuka"
+      });
+      const { data: allTickets } = await sb
+        .from("maintenance_tickets")
+        .select("*")
+        .order("created_at", { ascending: false });
+      this._logRequest("POST", "supabase/tickets", 201, nextId);
+      return { status: 201, data: allTickets || [] };
+    }
     const db = this._readDb();
     const nextId = `TKT-${String(db.maintenanceTickets.length + 1).padStart(2, "0")}`;
     db.maintenanceTickets.unshift({
@@ -756,6 +904,20 @@ class MockBackendService {
   }
 
   async toggleTicketStatus(ticketId) {
+    const sb = this._getSb();
+    if (sb) {
+      const { data: curr } = await sb.from("maintenance_tickets").select("status").eq("id", ticketId).maybeSingle();
+      if (curr) {
+        const nextStatus = curr.status === "Selesai" ? "Dalam Proses" : "Selesai";
+        await sb.from("maintenance_tickets").update({ status: nextStatus }).eq("id", ticketId);
+        this._logRequest("PATCH", `supabase/tickets/${ticketId}`, 200, nextStatus);
+      }
+      const { data: allTickets } = await sb
+        .from("maintenance_tickets")
+        .select("*")
+        .order("created_at", { ascending: false });
+      return { status: 200, data: allTickets || [] };
+    }
     const db = this._readDb();
     const t = db.maintenanceTickets.find((item) => item.id === ticketId);
     if (t) {
@@ -834,9 +996,57 @@ MockBackendService.prototype.getRegisteredAccounts = function () {
 MockBackendService.prototype.authenticateAdmin = async function ({ identifier, password, targetModule }) {
   await this._delay();
   const cleanId = (identifier || "").trim().toLowerCase();
-  const account = ADMIN_ACCOUNTS.find(
+  const sb = this._getSb();
+
+  let account = ADMIN_ACCOUNTS.find(
     (acc) => acc.email.toLowerCase() === cleanId || acc.username.toLowerCase() === cleanId
   );
+
+  if (sb && cleanId) {
+    const { data: profile } = await sb
+      .from("admin_profiles")
+      .select("*")
+      .or(`email.ilike.${cleanId},username.ilike.${cleanId}`)
+      .maybeSingle();
+
+    if (profile) {
+      // Coba login via Supabase Auth jika akun sudah didaftarkan di Authentication -> Users
+      const { data: authData, error: authErr } = await sb.auth.signInWithPassword({
+        email: profile.email,
+        password
+      });
+      const fallbackPass = account ? account.password : "upi2026";
+      if (!authErr && authData?.session) {
+        account = {
+          id: profile.id,
+          email: profile.email,
+          username: profile.username,
+          password,
+          fullName: profile.full_name,
+          roleTitle: profile.role_title,
+          roleCode: profile.role_code,
+          allowedModules: profile.allowed_modules,
+          defaultModule: profile.default_module,
+          accessLabel: profile.access_label
+        };
+      } else if (password === fallbackPass) {
+        account = {
+          id: profile.id,
+          email: profile.email,
+          username: profile.username,
+          password: fallbackPass,
+          fullName: profile.full_name,
+          roleTitle: profile.role_title,
+          roleCode: profile.role_code,
+          allowedModules: profile.allowed_modules,
+          defaultModule: profile.default_module,
+          accessLabel: profile.access_label
+        };
+      } else {
+        account = null;
+      }
+    }
+  }
 
   if (!account || account.password !== password) {
     this._logRequest("POST", "/api/auth/login", 401, `Invalid credentials (${cleanId || "empty"})`);
