@@ -1546,3 +1546,119 @@ body.login-split-page {
     grid-template-columns: 1fr;
   }
 }
+
+/* Cross-device usability: prevent mobile text inflation and keep controls readable. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@media (max-width: 860px) {
+  .workspace-wrapper,
+  .main-content,
+  .screen,
+  .card,
+  .grid-chatbot-layout,
+  .stack-col {
+    min-width: 0;
+  }
+
+  .table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .topbar {
+    min-height: 68px;
+    height: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 16px;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .topbar-title {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .topbar-subtitle,
+  .date-chip {
+    display: none;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .status-pill-live {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .main-content {
+    padding: 16px 12px 40px;
+  }
+
+  .page-actions-bar {
+    align-items: stretch;
+  }
+
+  .page-actions-bar .action-cluster {
+    width: 100%;
+  }
+
+  .page-actions-bar .action-cluster .btn {
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+  }
+
+  .card-header h3 {
+    font-size: 1rem;
+  }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="password"],
+  select,
+  textarea {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  textarea {
+    min-height: 140px;
+  }
+
+  .btn {
+    min-height: 42px;
+  }
+
+  .kpi-value,
+  .stat-num {
+    font-size: clamp(1.25rem, 6vw, 1.55rem);
+    overflow-wrap: anywhere;
+  }
+}

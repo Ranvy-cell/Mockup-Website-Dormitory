@@ -353,6 +353,25 @@
       document.getElementById("mainNavbar")?.classList.toggle("scrolled", window.scrollY > 20);
     });
 
+    const mobileNavToggle = document.getElementById("mobileNavToggle");
+    const mainNavbar = document.getElementById("mainNavbar");
+    mobileNavToggle?.addEventListener("click", () => {
+      const isOpen = mainNavbar.classList.toggle("mobile-menu-open");
+      mobileNavToggle.setAttribute("aria-expanded", String(isOpen));
+      mobileNavToggle.setAttribute("aria-label", isOpen ? "Tutup menu navigasi" : "Buka menu navigasi");
+      mobileNavToggle.querySelector("span").textContent = isOpen ? "×" : "☰";
+    });
+    document.querySelectorAll("#primaryNavLinks .nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        mainNavbar?.classList.remove("mobile-menu-open");
+        mobileNavToggle?.setAttribute("aria-expanded", "false");
+        if (mobileNavToggle) {
+          mobileNavToggle.setAttribute("aria-label", "Buka menu navigasi");
+          mobileNavToggle.querySelector("span").textContent = "☰";
+        }
+      });
+    });
+
     // Load live room availability
     CustomerAPI.getAvailability().then((res) => {
       const avail = res.data;

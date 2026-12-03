@@ -1506,6 +1506,211 @@ select:focus {
   }
 }
 
+/* Mobile and cross-browser layout fixes */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+.mobile-nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--slate-200);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--upi-maroon-900);
+  font-size: 1.35rem;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.ai-widget-wrapper {
+  right: auto;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  align-items: flex-start;
+}
+
+.ai-chat-window {
+  max-height: min(530px, calc(100dvh - 110px));
+}
+
+input,
+select,
+textarea {
+  font-size: 16px;
+}
+
+@media (max-width: 960px) {
+  .navbar-inner {
+    position: relative;
+    height: auto;
+    min-height: 74px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+
+  .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .brand-tag {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    z-index: 55;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    padding: 10px;
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--shadow-md);
+    gap: 0;
+  }
+
+  .navbar.mobile-menu-open .nav-links {
+    display: grid;
+  }
+
+  .nav-links .nav-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+
+  .nav-links .nav-link + .nav-link {
+    border-top: 1px solid var(--slate-100);
+  }
+
+  .nav-actions {
+    order: 3;
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .nav-actions .btn {
+    min-height: 42px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 7vw, 2.5rem);
+  }
+
+  .checkout-navbar-inner {
+    min-height: 68px;
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .table-wrap,
+  .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .brand-logo-img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .brand-name {
+    font-size: 1rem;
+  }
+
+  .brand-tag {
+    max-width: 205px;
+    font-size: 0.7rem;
+  }
+
+  .hero {
+    padding: 42px 0 48px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.85rem, 8vw, 2.3rem);
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-lead {
+    font-size: 1rem;
+  }
+
+  .hero-cta-group .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .card,
+  .glass-card,
+  .process-card {
+    padding: 18px;
+  }
+
+  input,
+  select,
+  textarea {
+    min-height: 48px;
+  }
+
+  textarea {
+    min-height: 110px;
+  }
+
+  .ai-widget-wrapper {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .ai-floating-btn {
+    min-height: 48px;
+    padding-right: 16px;
+  }
+
+  .ai-chat-window {
+    width: min(390px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    height: min(530px, calc(100dvh - 96px));
+  }
+}
+
 
 /* ==========================================================================
    10. PROCESS GRID (LANDING PAGE 3-STEP FLOW)
@@ -2394,5 +2599,23 @@ body.subpage-bg {
   .lookup-bar-controls {
     max-width: 100%;
     width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .checkout-navbar-inner {
+    height: auto;
+    min-height: 68px;
+  }
+
+  .checkout-navbar-inner .brand-tag {
+    display: none;
+  }
+
+  .lookup-bar-controls,
+  .form-actions,
+  .booking-form-actions {
+    min-width: 0;
+    flex-wrap: wrap;
   }
 }
