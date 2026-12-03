@@ -1,0 +1,12 @@
+[build]
+  publish = "SIM-Dormitory-UPI-Platform-v2"
+
+[[redirects]]
+  from = "/"
+  to = "/customer-portal/index.html"
+  status = 301
+
+[[redirects]]
+  from = "/admin"
+  to = "/admin-portal/login.html"
+  status = 301
