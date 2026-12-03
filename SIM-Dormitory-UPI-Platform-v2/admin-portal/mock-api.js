@@ -836,14 +836,18 @@ class MockBackendService {
     if (sb) {
       const current = (await this.getChatbotConfig()).data;
       const merged = { ...current, ...newConfig, updatedAt: new Date().toISOString() };
-      const { error } = await sb
+      const { data: savedRow, error } = await sb
         .from("dorm_settings")
         .update({ chatbot_config: merged, updated_at: new Date().toISOString() })
-        .eq("id", 1);
-      if (!error) {
+        .eq("id", 1)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (savedRow) {
         this._logRequest("PATCH", "supabase/chatbot_config", 200, `${merged.model} (temp=${merged.temperature})`);
         return { status: 200, message: "Konfigurasi DORA AI disimpan ke Supabase", data: merged };
       }
+      throw new Error("Pengaturan dorm_settings tidak ditemukan atau akses update ditolak.");
     }
     await this._delay();
     const db = this._readDb();
@@ -863,6 +867,15 @@ class MockBackendService {
   }
 
   async resetChatbotConfig() {
+    const sb = this._getSb();
+    if (sb) {
+      const { data, error } = await sb.from("dorm_settings")
+        .update({ chatbot_config: DEFAULT_CHATBOT_CONFIG, updated_at: new Date().toISOString() })
+        .eq("id", 1).select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Pengaturan dorm_settings tidak ditemukan atau akses update ditolak.");
+      return { status: 200, data: DEFAULT_CHATBOT_CONFIG };
+    }
     await this._delay();
     const db = this._readDb();
     db.chatbotConfig = { ...DEFAULT_CHATBOT_CONFIG };

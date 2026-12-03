@@ -13,6 +13,11 @@
 
   const AI_MODELS_BY_PROVIDER = {
     google: [
+      { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (Terbaru · Cepat)", hint: "Gemini 3.8 Flash — model generasi terbaru untuk percakapan cepat dan tugas kompleks." },
+      { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash (Seimbang)", hint: "Gemini 3.5 Flash — model serbaguna untuk FAQ dan percakapan harian." },
+      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite (Hemat)", hint: "Gemini 3.5 Flash-Lite — latensi dan biaya rendah untuk volume percakapan tinggi." },
+      { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro (Preview · Penalaran)", hint: "Gemini 3.1 Pro Preview — untuk pertanyaan kompleks dan konteks panjang." },
+      { id: "gemini-3-flash-preview", label: "Gemini 3 Flash (Preview)", hint: "Gemini 3 Flash Preview — akses awal model Flash generasi terbaru." },
       {
         id: "gemini-2.5-flash",
         label: "Gemini 2.5 Flash (Rekomendasi — Cepat & Hemat)",
@@ -791,6 +796,27 @@ PRIORITAS KOMUNIKASI:
     return `${body}\n—\n[Simulasi ${modelId} · Temp ${temp}]`;
   }
 
+  async function requestSandboxAiReply(userQuestion) {
+    if (!document.getElementById("chatbotActiveToggle").checked) return "Chatbot sedang nonaktif.";
+    const provider = document.getElementById("chatbotProviderSelect").value;
+    if (provider !== "google") return `Pengujian langsung untuk provider ${provider} belum tersedia. Pilih Google Gemini.`;
+    const apiKey = document.getElementById("chatbotApiKeyInput").value.trim();
+    if (!apiKey || apiKey.includes("•")) return "Masukkan API Key Gemini untuk menguji respons AI langsung.";
+    const model = document.getElementById("chatbotModelSelect").value;
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: document.getElementById("chatbotSystemPromptInput").value }] },
+        contents: [{ role: "user", parts: [{ text: userQuestion }] }],
+        generationConfig: { temperature: Number(document.getElementById("chatbotTempRange").value), maxOutputTokens: Number(document.getElementById("chatbotMaxTokensSelect").value) }
+      })
+    });
+    const result = await res.json();
+    if (!res.ok) throw new Error(result?.error?.message || `HTTP ${res.status}`);
+    return result?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "Gemini tidak mengembalikan teks.";
+  }
+
   function updateApiInspectorView() {
     const logs = MockBackend.getLogs();
     document.getElementById("apiLogsOutput").textContent =
@@ -1002,9 +1028,17 @@ PRIORITAS KOMUNIKASI:
           payload.model = document.getElementById("chatbotModelSelect").value;
           payload.apiKey = document.getElementById("chatbotApiKeyInput").value.trim();
         }
-        await MockBackend.updateChatbotConfig(payload);
-        resetSandboxConversation(payload.greetingMessage);
-        showToast("Konfigurasi model AI & System Prompt DORA AI berhasil disimpan");
+        const saveButton = document.getElementById("saveChatbotConfigBtn");
+        saveButton.disabled = true;
+        try {
+          await MockBackend.updateChatbotConfig(payload);
+          resetSandboxConversation(payload.greetingMessage);
+          showToast("Konfigurasi AI berhasil disimpan");
+        } catch (error) {
+          showToast(`Gagal menyimpan: ${error.message || "periksa koneksi dan izin Supabase"}`);
+        } finally {
+          saveButton.disabled = false;
+        }
       });
 
       document.getElementById("resetChatbotConfigBtn").addEventListener("click", async () => {
@@ -1014,7 +1048,7 @@ PRIORITAS KOMUNIKASI:
       });
 
       // Sandbox Chat Tester
-      const sendSandboxMessage = (text) => {
+      const sendSandboxMessage = async (text) => {
         const clean = text.trim();
         if (!clean) return;
         const box = document.getElementById("sandboxChatMessages");
@@ -1026,9 +1060,14 @@ PRIORITAS KOMUNIKASI:
 
         const botBubble = document.createElement("div");
         botBubble.className = "chat-bubble bot";
-        botBubble.textContent = generateSimulatedAiReply(clean);
+        botBubble.textContent = "Menghubungkan ke Gemini…";
         box.appendChild(botBubble);
-
+        box.scrollTop = box.scrollHeight;
+        try {
+          botBubble.textContent = await requestSandboxAiReply(clean);
+        } catch (error) {
+          botBubble.textContent = `Gagal menghubungi AI: ${error.message}`;
+        }
         box.scrollTop = box.scrollHeight;
       };
 

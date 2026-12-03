@@ -424,6 +424,18 @@ class CustomerMockBackend {
     const text = userMessage.trim();
     const cfg = await this.getChatbotConfig();
 
+    if (cfg?.isEnabled === false) {
+      return { reply: "DORA AI sedang dinonaktifkan. Silakan hubungi Admin Dormitory melalui WhatsApp untuk bantuan.", actionLabel: "Hubungi Admin", actionUrl: `https://wa.me/${cfg.fallbackWhatsapp || "6281220001954"}` };
+    }
+
+    if ((cfg?.provider || "google") !== "google") {
+      return { reply: `Provider ${cfg.provider} belum memiliki koneksi API pada portal ini. Pilih Google Gemini atau gunakan jawaban bantuan dasar sementara.`, actionLabel: "Pesan Kamar", actionUrl: "booking.html" };
+    }
+
+    if (!cfg?.apiKey) {
+      return { reply: "DORA AI belum tersambung: API Key Gemini belum diatur. Minta administrator mengisi API Key di Pengaturan Chatbot.", actionLabel: "Pesan Kamar", actionUrl: "booking.html" };
+    }
+
     // Jika API Key Gemini sudah diatur oleh Direktur di Admin Portal, panggil Gemini API langsung
     if (cfg && cfg.isEnabled !== false && cfg.apiKey && (cfg.provider || "google") === "google") {
       try {
@@ -451,8 +463,8 @@ class CustomerMockBackend {
           }
         );
 
+        const json = await res.json();
         if (res.ok) {
-          const json = await res.json();
           const replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (replyText) {
             return {
@@ -462,8 +474,11 @@ class CustomerMockBackend {
             };
           }
         }
+        const apiMessage = json?.error?.message || `HTTP ${res.status}`;
+        return { reply: `Gemini tidak dapat menjawab (${apiMessage}). Periksa API Key, akses model, dan koneksi internet.`, actionLabel: "Hubungi Admin", actionUrl: `https://wa.me/${cfg.fallbackWhatsapp || "6281220001954"}` };
       } catch (err) {
-        console.warn("Gemini API fallback ke mode lokal:", err);
+        console.warn("Koneksi Gemini gagal:", err);
+        return { reply: "Tidak dapat terhubung ke Gemini. Periksa koneksi internet atau hubungi Admin Dormitory.", actionLabel: "Hubungi Admin", actionUrl: `https://wa.me/${cfg.fallbackWhatsapp || "6281220001954"}` };
       }
     }
 
